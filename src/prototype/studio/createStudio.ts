@@ -29,19 +29,37 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import type { WallName } from '../room/RoomScene.tsx'
 import type { Material, ShelfConfig } from '../../shelf/config.ts'
 import { buildParts, type Part } from '../../shelf/parts.ts'
 import { buildCompartments, createRandom, TONES, type Belonging } from '../shared/belongings.ts'
 import { prefersReducedMotion, stepSpring } from '../shared/useSpring.ts'
 import { TEXTURE_LENGTH_MM, TEXTURE_WIDTH_MM, woodCanvas } from '../shared/woodTexture.ts'
 
-export type StudioState = { config: ShelfConfig; isExploded: boolean; hasBelongings: boolean; lineColor: string }
+export type RoomLook = { wallName: WallName; isEvening: boolean }
+export type StudioState = {
+  config: ShelfConfig
+  isExploded: boolean
+  hasBelongings: boolean
+  lineColor: string
+  room?: RoomLook
+}
+export type Sizes = { width: number; height: number; depth: number; explode: number }
+export type Decoration = {
+  arrange: (sizes: Sizes, camera: PerspectiveCamera) => void
+  setLook: (look: RoomLook, hasBelongings: boolean) => void
+  destroy: () => void
+}
+type Decorate = (scene: Scene, sun: DirectionalLight, request: () => void) => Decoration
 export type LabelName = 'widthCm' | 'heightCm' | 'depthCm'
-type MoveLabel = (name: LabelName, left: number, top: number) => void
+type MoveLabel = (name: LabelName, left: number, top: number, centimetersPerPixel: number) => void
 type Spring = { value: number; velocity: number }
 
 const MILLIMETERS = 0.001
 const FIELD_OF_VIEW = 28
+const ROOM_HALF_HEIGHT = 1.3
+const ROOM_HALF_WIDTH = 1.5
+const ENVIRONMENT_INTENSITY = 0.62
 const UP = new Vector3(0, 1, 0)
 
 function buildBoardGeometry(width: number, height: number, depth: number, offset: number) {
@@ -259,6 +277,7 @@ export function createStudio(
   stage: HTMLElement,
   initial: StudioState,
   moveLabel: MoveLabel,
+  decorate?: Decorate,
 ) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
@@ -270,7 +289,7 @@ export function createStudio(
   const scene = new Scene()
   const generator = new PMREMGenerator(renderer)
   scene.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environmentIntensity = 0.62
+  scene.environmentIntensity = initial.room?.isEvening ? 0.27 : ENVIRONMENT_INTENSITY
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40)
   camera.position.set(2.9, 2.1, 6)
   const sun = new DirectionalLight('#fff1dc', 2.7)
@@ -285,7 +304,7 @@ export function createStudio(
   const floor = new Mesh(new PlaneGeometry(30, 30), new ShadowMaterial({ opacity: 0.3 }))
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
-  scene.add(floor)
+  if (!decorate) scene.add(floor)
   const model = new Group()
   model.scale.setScalar(MILLIMETERS)
   const boards = new Group()
@@ -300,10 +319,11 @@ export function createStudio(
   controls.enableZoom = false
   controls.enableDamping = true
   controls.rotateSpeed = 0.45
-  controls.minAzimuthAngle = -1.15
-  controls.maxAzimuthAngle = 1.15
-  controls.minPolarAngle = 0.75
+  controls.minAzimuthAngle = decorate ? -0.72 : -1.15
+  controls.maxAzimuthAngle = decorate ? 0.72 : 1.15
+  controls.minPolarAngle = decorate ? 1.12 : 0.75
   controls.maxPolarAngle = Math.PI / 2 - 0.02
+  if (decorate) camera.position.set(1.8, 0.55, 6)
 
   const materials = new Map<Material, SurfaceMaterial[]>()
   const boardMaterials = (material: Material) => {
@@ -331,6 +351,7 @@ export function createStudio(
   let previousTime = performance.now()
   let framing = { width: 1, height: 1 }
   let full = { width: 1, height: 1 }
+  let areLabelsVisible = false
   let thingsKey = ''
   const goals = () => [
     state.config.widthCm * 10,
@@ -430,17 +451,31 @@ export function createStudio(
     lines.geometry.dispose()
     lines.geometry = new BufferGeometry()
     lines.geometry.setAttribute('position', new Float32BufferAttribute(points, 3))
-    lines.visible = explode < 0.05
-    lines.userData.anchors = {
-      widthCm: [0, 4, front + 130],
-      heightCm: [right + 240, height * 0.55, -depth / 2],
-      depthCm: [right + 260, 4, 0],
-    }
-    sun.target.position.set(0, (height * MILLIMETERS) / 2, 0)
+    lines.visible = !decorate && explode < 0.05
+    areLabelsVisible = explode < 0.05
+    model.position.z = decorate ? (depth / 2 + 8 + explode * 640) * MILLIMETERS : 0
+    model.updateMatrixWorld()
+    lines.userData.anchors = decorate
+      ? { widthCm: [right, height / 2, depth / 2], heightCm: [0, height, depth / 2] }
+      : {
+          widthCm: [0, 4, front + 130],
+          heightCm: [right + 240, height * 0.55, -depth / 2],
+          depthCm: [right + 260, 4, 0],
+        }
+    if (!decorate) sun.target.position.set(0, (height * MILLIMETERS) / 2, 0)
   }
 
   const frameCamera = () => {
     const [width, height, depth, explode] = springs.map(({ value }) => value * MILLIMETERS)
+    if (decorate) {
+      const amount = explode * 1000
+      const direction = camera.position.clone().sub(controls.target).normalize()
+      const halfHeight = Math.max(ROOM_HALF_HEIGHT, ROOM_HALF_WIDTH / (framing.width / framing.height))
+      const distance = (halfHeight * (1 + amount * 0.17)) / Math.tan((FIELD_OF_VIEW * Math.PI) / 360) + depth
+      controls.target.set(0, ROOM_HALF_HEIGHT - 0.13 + amount * 0.12, depth / 2 + amount * 0.5)
+      camera.position.copy(controls.target).addScaledVector(direction, distance)
+      return
+    }
     const spread = 1 + explode * 1000 * 0.38
     const radius = (Math.hypot(width, height, depth) / 2) * spread + 0.16
     const aspect = framing.width / framing.height
@@ -455,10 +490,17 @@ export function createStudio(
 
   const moveLabels = () => {
     const anchors: Record<LabelName, [number, number, number]> = lines.userData.anchors
-    const isHidden = !lines.visible
+    const toScreen = (anchor: [number, number, number]) => {
+      const position = model.localToWorld(new Vector3(...anchor)).project(camera)
+      return [((position.x + 1) / 2) * full.width, ((1 - position.y) / 2) * full.height]
+    }
     for (const [name, anchor] of Object.entries(anchors) as [LabelName, [number, number, number]][]) {
-      const position = new Vector3(...anchor).multiplyScalar(MILLIMETERS).project(camera)
-      moveLabel(name, isHidden ? -9999 : ((position.x + 1) / 2) * full.width, ((1 - position.y) / 2) * full.height)
+      const [left, top] = toScreen(anchor)
+      const [originX, originY] = toScreen(name === 'widthCm' ? [0, anchor[1], anchor[2]] : [0, 0, anchor[2]])
+      const centimeters = (name === 'widthCm' ? anchor[0] : anchor[1]) / 10
+      const pixels = Math.hypot(left - originX, top - originY)
+      const centimetersPerPixel = (centimeters / Math.max(1, pixels)) * (name === 'widthCm' ? 2 : 1)
+      moveLabel(name, areLabelsVisible ? left : -9999, top, centimetersPerPixel)
     }
   }
 
@@ -482,6 +524,8 @@ export function createStudio(
     rebuild()
     frameCamera()
     const isTurning = controls.update()
+    const [width, height, depth, explode] = springs.map(({ value }) => value * MILLIMETERS)
+    decoration?.arrange({ width, height, depth, explode: explode * 1000 }, camera)
     renderer.render(scene, camera)
     moveLabels()
     if (!isSettled || isTurning) request()
@@ -492,6 +536,9 @@ export function createStudio(
     if (performance.now() - previousTime > 100) previousTime = performance.now() - 16
     frame = requestAnimationFrame(draw)
   }
+
+  const decoration = decorate?.(scene, sun, request)
+  if (initial.room) decoration?.setLook(initial.room, initial.hasBelongings)
 
   const resize = () => {
     const { offsetLeft, offsetTop, clientWidth, clientHeight } = stage
@@ -512,6 +559,8 @@ export function createStudio(
   return {
     update(next: StudioState) {
       state = next
+      if (next.room) decoration?.setLook(next.room, next.hasBelongings)
+      scene.environmentIntensity = next.room?.isEvening ? 0.27 : ENVIRONMENT_INTENSITY
       lineMaterial.color.set(next.lineColor)
       request()
     },
@@ -521,6 +570,7 @@ export function createStudio(
       controls.dispose()
       dispose(boards)
       dispose(things)
+      decoration?.destroy()
       materials.forEach((surfaces) => surfaces.forEach((surface) => surface.dispose()))
       generator.dispose()
       renderer.dispose()

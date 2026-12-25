@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useId, useState, type CSSProperties } from 'react'
 import { useColorScheme } from '../../hooks/useColorScheme.ts'
 import type { Shelf } from '../../hooks/useShelf.ts'
 import { useTranslation } from '../../i18n/context.ts'
@@ -17,6 +17,7 @@ import { usePrototypeText } from '../texts.ts'
 import { CAMERA_DISTANCE, project, RoomScene, WALLS, type WallName } from './RoomScene.tsx'
 import styles from './RoomVariant.module.scss'
 
+const RoomStudio = lazy(() => import('../together/RoomStudio.tsx'))
 const TABS = ['size', 'material', 'layout', 'room'] as const
 const DIMENSIONS = [
   { key: 'widthCm', label: 'width' },
@@ -30,7 +31,9 @@ const TOP_SPACE = 112
 const TALLEST_SCENE_MM = 2560
 const WIDEST_SCENE_MM = 2850
 
-export function RoomVariant({ config, adjustments, changeShelf }: Shelf) {
+type RoomVariantProps = Shelf & { is3d?: boolean }
+
+export function RoomVariant({ config, adjustments, changeShelf, is3d = false }: RoomVariantProps) {
   const { text } = useTranslation()
   const prototypeText = usePrototypeText()
   const { formatCentimeters, formatMillimeters, formatPrice } = useFormat()
@@ -62,45 +65,59 @@ export function RoomVariant({ config, adjustments, changeShelf }: Shelf) {
   return (
     <main ref={ref} className={styles.room}>
       <h1 className="visually-hidden">{text.intro.title}</h1>
-      <div role="img" aria-label={prototypeText.sceneDescription}>
-        <RoomScene
-          config={shown}
-          wallName={wallName}
-          hasBelongings={hasBelongings}
-          isEvening={colorScheme === 'dark'}
-          centerX={centerX}
-          floorY={floorY}
-          zoom={zoom}
-          width={width}
-          height={height}
-        />
-      </div>
-      <DragPill
-        className={`${styles.pill} ${styles.beside}`}
-        style={toScreen([widthCm * 5, heightCm * 5, -depthCm * 10])}
-        label={text.form.width}
-        valueText={formatCentimeters(config.widthCm * 10)}
-        axis="horizontal"
-        value={config.widthCm}
-        range={DIMENSION_RANGES.widthCm}
-        centimetersPerPixel={0.2 / (zoom * frontScale)}
-        onChange={(value) => changeShelf({ widthCm: value })}
-      >
-        <span aria-hidden>↔</span> {formatCentimeters(config.widthCm * 10)}
-      </DragPill>
-      <DragPill
-        className={`${styles.pill} ${styles.above}`}
-        style={toScreen([0, heightCm * 10, -depthCm * 10])}
-        label={text.form.height}
-        valueText={formatCentimeters(config.heightCm * 10)}
-        axis="vertical"
-        value={config.heightCm}
-        range={DIMENSION_RANGES.heightCm}
-        centimetersPerPixel={0.1 / (zoom * frontScale)}
-        onChange={(value) => changeShelf({ heightCm: value })}
-      >
-        <span aria-hidden>↕</span> {formatCentimeters(config.heightCm * 10)}
-      </DragPill>
+      {is3d ? (
+        <Suspense>
+          <RoomStudio
+            config={config}
+            changeShelf={changeShelf}
+            wallName={wallName}
+            hasBelongings={hasBelongings}
+            isEvening={colorScheme === 'dark'}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <div role="img" aria-label={prototypeText.sceneDescription}>
+            <RoomScene
+              config={shown}
+              wallName={wallName}
+              hasBelongings={hasBelongings}
+              isEvening={colorScheme === 'dark'}
+              centerX={centerX}
+              floorY={floorY}
+              zoom={zoom}
+              width={width}
+              height={height}
+            />
+          </div>
+          <DragPill
+            className={`${styles.pill} ${styles.beside}`}
+            style={toScreen([widthCm * 5, heightCm * 5, -depthCm * 10])}
+            label={text.form.width}
+            valueText={formatCentimeters(config.widthCm * 10)}
+            axis="horizontal"
+            value={config.widthCm}
+            range={DIMENSION_RANGES.widthCm}
+            centimetersPerPixel={0.2 / (zoom * frontScale)}
+            onChange={(value) => changeShelf({ widthCm: value })}
+          >
+            <span aria-hidden>↔</span> {formatCentimeters(config.widthCm * 10)}
+          </DragPill>
+          <DragPill
+            className={`${styles.pill} ${styles.above}`}
+            style={toScreen([0, heightCm * 10, -depthCm * 10])}
+            label={text.form.height}
+            valueText={formatCentimeters(config.heightCm * 10)}
+            axis="vertical"
+            value={config.heightCm}
+            range={DIMENSION_RANGES.heightCm}
+            centimetersPerPixel={0.1 / (zoom * frontScale)}
+            onChange={(value) => changeShelf({ heightCm: value })}
+          >
+            <span aria-hidden>↕</span> {formatCentimeters(config.heightCm * 10)}
+          </DragPill>
+        </>
+      )}
       <header className={styles.header}>
         <strong>{text.header.brand}</strong>
         <Toolbar />

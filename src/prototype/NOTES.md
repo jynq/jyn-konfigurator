@@ -4,6 +4,7 @@ Question: what should the configurator look like so it stops feeling stiff?
 
 Three variants of the main page, switchable via `?variant=` on the existing route:
 
+- `together`: `room` and `studio` combined, asked for after the first round (default)
 - `room`: furnished illustrated room, controls in a tabbed dock
 - `studio`: rotatable 3D model, one ruler for one dimension at a time
 - `sketch`: hand-drawn notebook page, controls sit on the drawing itself

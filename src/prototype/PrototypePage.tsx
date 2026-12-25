@@ -15,7 +15,7 @@ const readVariant = (): Variant => {
   const requested = isStandalone
     ? window.location.hash.slice(1)
     : new URLSearchParams(window.location.search).get('variant')
-  return VARIANTS.find((variant) => variant === requested) ?? 'room'
+  return VARIANTS.find((variant) => variant === requested) ?? 'together'
 }
 
 function saveVariant(variant: Variant) {
@@ -38,6 +38,7 @@ export function PrototypePage({ language: initialLanguage }: { language: Languag
       <ChangeLanguageContext value={setLanguage}>
         <div className={styles.page}>
           <div className={styles.variant}>
+            {variant === 'together' && <RoomVariant key="together" {...shelf} is3d />}
             {variant === 'room' && <RoomVariant {...shelf} />}
             {variant === 'studio' && (
               <Suspense>

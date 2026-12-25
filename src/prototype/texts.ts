@@ -1,7 +1,7 @@
 import { useTranslation } from '../i18n/context.ts'
 
 const pl = {
-  variants: { room: 'Pokój', studio: 'Studio 3D', sketch: 'Szkic' },
+  variants: { together: 'Pokój 3D', room: 'Pokój', studio: 'Studio 3D', sketch: 'Szkic' },
   previous: 'Poprzedni wariant',
   next: 'Następny wariant',
   tabs: { size: 'Wymiary', material: 'Materiał', layout: 'Układ', room: 'Pokój' },
@@ -21,7 +21,7 @@ const pl = {
 }
 
 const en: typeof pl = {
-  variants: { room: 'Room', studio: '3D studio', sketch: 'Sketch' },
+  variants: { together: '3D room', room: 'Room', studio: '3D studio', sketch: 'Sketch' },
   previous: 'Previous variant',
   next: 'Next variant',
   tabs: { size: 'Size', material: 'Material', layout: 'Layout', room: 'Room' },

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { usePrototypeText } from './texts.ts'
 import styles from './PrototypePage.module.scss'
 
-export const VARIANTS = ['room', 'studio', 'sketch'] as const
+export const VARIANTS = ['together', 'room', 'studio', 'sketch'] as const
 export type Variant = (typeof VARIANTS)[number]
 
 const isEditing = (target: EventTarget | null) =>
