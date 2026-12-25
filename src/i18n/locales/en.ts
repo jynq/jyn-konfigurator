@@ -14,6 +14,10 @@ export const en: Messages = {
   intro: {
     title: 'Design a made-to-measure shelf',
   },
+  units: {
+    centimeters: 'cm',
+    millimeters: 'mm',
+  },
   form: {
     title: 'Shelf settings',
     width: 'Width',
@@ -24,6 +28,8 @@ export const en: Messages = {
     columns: 'Columns',
     shelves: 'Shelves per column',
     back: 'HDF back panel',
+    yes: 'yes',
+    no: 'no',
     decrease: (label) => `${label}: fewer`,
     increase: (label) => `${label}: more`,
     inCentimeters: (label) => `${label} in centimetres`,
@@ -50,7 +56,7 @@ export const en: Messages = {
   },
   price: {
     title: 'Price incl. VAT',
-    breakdown: 'What it includes',
+    breakdown: 'Details',
     board: 'Board with waste allowance',
     edges: 'Edge banding',
     assembly: 'Cutting and assembly',
@@ -65,5 +71,13 @@ export const en: Messages = {
     copy: 'Copy link',
     copied: 'Copied',
     failed: 'Copying failed. The link to this shelf is in the address bar.',
+  },
+  pdf: {
+    label: 'PDF',
+    download: 'Download PDF',
+    preparing: 'Preparing the PDF…',
+    failed: 'The PDF could not be prepared. Please try again.',
+    openShelf: 'Open this shelf in the configurator',
+    fileName: 'shelf',
   },
 }

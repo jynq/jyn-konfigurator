@@ -7,6 +7,21 @@ import { buildParts, type Part } from '../shelf/parts.ts'
 import styles from './ShelfDrawing.module.scss'
 
 export type DrawingView = 'front' | 'side'
+export type DrawingColors = { text: string; line: string; floor: string }
+
+type ShelfDrawingProps = {
+  config: ShelfConfig
+  view: DrawingView
+  colors?: DrawingColors
+  fontFamily?: string
+  hasGrain?: boolean
+}
+
+const SCREEN_COLORS: DrawingColors = {
+  text: 'var(--color-text)',
+  line: 'var(--color-text-muted)',
+  floor: 'var(--color-control)',
+}
 
 const CANVAS_WIDTH = 760
 const CANVAS_HEIGHT = 680
@@ -15,16 +30,29 @@ const DRAWING_WIDTH = CANVAS_WIDTH - 2 * MARGIN
 const DRAWING_HEIGHT = CANVAS_HEIGHT - 2 * MARGIN
 const SMALLEST_SCENE_MM = 1200
 const DIMENSION_GAP = 30
+const FLOOR_OVERHANG = 60
 const TICK = 5
 const GRAIN_SIZE = 64
 const GRAIN_PATH = 'M0 9q16 4 32 0t32 0M0 23q16-5 32 0t32 0M0 38h64M0 52q16 5 32 0t32 0'
 
-type DimensionProps = { from: number; to: number; at: number; label: string; labelSide?: 'before' | 'after' }
+type DimensionProps = {
+  colors: DrawingColors
+  from: number
+  to: number
+  at: number
+  label: string
+  labelSide?: 'before' | 'after'
+}
 
-function HorizontalDimension({ from, to, at, label, labelSide = 'before' }: DimensionProps) {
+function HorizontalDimension({ colors, from, to, at, label, labelSide = 'before' }: DimensionProps) {
   return (
-    <g className={styles.dimension}>
-      <path d={`M${from} ${at}H${to}M${from} ${at - TICK}v${2 * TICK}M${to} ${at - TICK}v${2 * TICK}`} />
+    <g className={styles.dimension} fill={colors.text} fontSize="18" fontWeight="bold">
+      <path
+        fill="none"
+        stroke={colors.line}
+        strokeWidth="1.25"
+        d={`M${from} ${at}H${to}M${from} ${at - TICK}v${2 * TICK}M${to} ${at - TICK}v${2 * TICK}`}
+      />
       <text
         x={(from + to) / 2}
         y={labelSide === 'before' ? at - 11 : at + 9}
@@ -37,11 +65,16 @@ function HorizontalDimension({ from, to, at, label, labelSide = 'before' }: Dime
   )
 }
 
-function VerticalDimension({ from, to, at, label }: DimensionProps) {
+function VerticalDimension({ colors, from, to, at, label }: DimensionProps) {
   const middle = (from + to) / 2
   return (
-    <g className={styles.dimension}>
-      <path d={`M${at} ${from}V${to}M${at - TICK} ${from}h${2 * TICK}M${at - TICK} ${to}h${2 * TICK}`} />
+    <g className={styles.dimension} fill={colors.text} fontSize="18" fontWeight="bold">
+      <path
+        fill="none"
+        stroke={colors.line}
+        strokeWidth="1.25"
+        d={`M${at} ${from}V${to}M${at - TICK} ${from}h${2 * TICK}M${at - TICK} ${to}h${2 * TICK}`}
+      />
       <text x={at - 11} y={middle} textAnchor="middle" transform={`rotate(-90 ${at - 11} ${middle})`}>
         {label}
       </text>
@@ -51,11 +84,14 @@ function VerticalDimension({ from, to, at, label }: DimensionProps) {
 
 const isUpright = ({ kind }: Part) => kind === 'side' || kind === 'divider'
 
-export function ShelfDrawing({ config, view }: { config: ShelfConfig; view: DrawingView }) {
+export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily, hasGrain = true }: ShelfDrawingProps) {
   const { text } = useTranslation()
   const { formatCentimeters } = useFormat()
   const patternId = useId()
   const appearance = APPEARANCE[config.material]
+
+  const boardFill = (direction: 'horizontal' | 'vertical') =>
+    hasGrain ? `url(#${patternId}-${direction})` : appearance.face
 
   const parts = buildParts(config)
   const boards = parts.filter(({ kind }) => kind !== 'back')
@@ -87,26 +123,33 @@ export function ShelfDrawing({ config, view }: { config: ShelfConfig; view: Draw
     <svg
       className={styles.drawing}
       viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`}
+      fontFamily={fontFamily}
       role="img"
       aria-label={description}
     >
-      <defs>
-        {(['horizontal', 'vertical'] as const).map((direction) => (
-          <pattern
-            key={direction}
-            id={`${patternId}-${direction}`}
-            width={GRAIN_SIZE}
-            height={GRAIN_SIZE}
-            patternUnits="userSpaceOnUse"
-            patternTransform={direction === 'vertical' ? 'rotate(90)' : undefined}
-          >
-            <rect width={GRAIN_SIZE} height={GRAIN_SIZE} fill={appearance.face} />
-            <path d={GRAIN_PATH} fill="none" stroke={appearance.grain} strokeWidth="1.5" />
-          </pattern>
-        ))}
-      </defs>
+      {hasGrain && (
+        <defs>
+          {(['horizontal', 'vertical'] as const).map((direction) => (
+            <pattern
+              key={direction}
+              id={`${patternId}-${direction}`}
+              width={GRAIN_SIZE}
+              height={GRAIN_SIZE}
+              patternUnits="userSpaceOnUse"
+              patternTransform={direction === 'vertical' ? 'rotate(90)' : undefined}
+            >
+              <rect width={GRAIN_SIZE} height={GRAIN_SIZE} fill={appearance.face} />
+              <path d={GRAIN_PATH} fill="none" stroke={appearance.grain} strokeWidth="1.5" />
+            </pattern>
+          ))}
+        </defs>
+      )}
 
-      <path className={styles.floor} d={`M24 ${floor}H${CANVAS_WIDTH - 24}`} />
+      <path
+        stroke={colors.floor}
+        strokeWidth="1.5"
+        d={`M${left - FLOOR_OVERHANG} ${floor}h${viewWidth + 2 * FLOOR_OVERHANG}`}
+      />
 
       {view === 'front' ? (
         <g stroke={appearance.outline} strokeWidth="1">
@@ -121,20 +164,13 @@ export function ShelfDrawing({ config, view }: { config: ShelfConfig; view: Draw
               y={top + part.y * scale}
               width={part.width * scale}
               height={part.height * scale}
-              fill={`url(#${patternId}-${isUpright(part) ? 'vertical' : 'horizontal'})`}
+              fill={boardFill(isUpright(part) ? 'vertical' : 'horizontal')}
             />
           ))}
         </g>
       ) : (
         <g stroke={appearance.outline} strokeWidth="1">
-          <rect
-            x={left}
-            y={top}
-            width={viewWidth}
-            height={viewHeight}
-            fill={`url(#${patternId}-vertical)`}
-            data-part="side"
-          />
+          <rect x={left} y={top} width={viewWidth} height={viewHeight} fill={boardFill('vertical')} data-part="side" />
           {boards
             .filter(({ id, kind }) => id.startsWith('shelf-1-') || kind === 'top' || kind === 'bottom')
             .map((part) => (
@@ -152,14 +188,22 @@ export function ShelfDrawing({ config, view }: { config: ShelfConfig; view: Draw
       )}
 
       <HorizontalDimension
+        colors={colors}
         from={left}
         to={left + viewWidth}
         at={top - DIMENSION_GAP}
         label={formatCentimeters(view === 'front' ? shelfWidth : shelfDepth)}
       />
-      <VerticalDimension from={top} to={floor} at={left - DIMENSION_GAP} label={formatCentimeters(shelfHeight)} />
+      <VerticalDimension
+        colors={colors}
+        from={top}
+        to={floor}
+        at={left - DIMENSION_GAP}
+        label={formatCentimeters(shelfHeight)}
+      />
       {view === 'front' && config.columns > 1 && firstColumn && (
         <HorizontalDimension
+          colors={colors}
           from={left + firstColumn.x * scale}
           to={left + (firstColumn.x + firstColumn.width) * scale}
           at={floor + 24}

@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { messages } from '../i18n/index.ts'
+import { downloadShelfPdf } from '../pdf/createShelfPdf.tsx'
 
-const { form, materials, notices, drawing, share } = messages.en
+vi.mock('../pdf/createShelfPdf.tsx', () => ({ downloadShelfPdf: vi.fn() }))
+
+const { form, materials, notices, drawing, share, pdf } = messages.en
 const grossPrice = () => screen.getByTestId('gross-price').textContent
 const numberField = (label: string) => screen.getByRole('spinbutton', { name: form.inCentimeters(label) })
 const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
@@ -100,6 +103,27 @@ describe('Configurator', () => {
     await user.click(screen.getByRole('button', { name: share.copy }))
     expect(await screen.findByText(share.failed)).toBeInTheDocument()
     expect(window.location.search).toContain('w=180')
+  })
+
+  it('downloads a PDF of the current shelf', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    fireEvent.change(screen.getByRole('slider', { name: form.width }), { target: { value: '150' } })
+    await user.click(screen.getByRole('button', { name: pdf.download }))
+    await waitFor(() => expect(downloadShelfPdf).toHaveBeenCalledOnce())
+    expect(downloadShelfPdf).toHaveBeenCalledWith({
+      config: expect.objectContaining({ widthCm: 150 }),
+      language: 'en',
+      link: expect.stringMatching(/^http.*w=150/),
+    })
+  })
+
+  it('reports a failed PDF', async () => {
+    const user = userEvent.setup()
+    vi.mocked(downloadShelfPdf).mockRejectedValueOnce(new Error('offline'))
+    render(<App language="en" />)
+    await user.click(screen.getByRole('button', { name: pdf.download }))
+    expect(await screen.findByText(pdf.failed)).toBeInTheDocument()
   })
 
   it('changes the material and the view', async () => {

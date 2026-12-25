@@ -2,6 +2,8 @@ import type { ShelfConfig } from './config.ts'
 import { buildParts, type Part } from './parts.ts'
 import { DEMO_PRICE_LIST, type PriceList } from './priceList.ts'
 
+export const PRICE_ROWS = ['board', 'edges', 'assembly', 'back', 'fixedFee', 'margin', 'net', 'vat'] as const
+
 export type PriceBreakdown = {
   board: number
   edges: number

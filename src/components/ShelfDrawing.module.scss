@@ -5,27 +5,8 @@
   min-height: 0;
 }
 
-.floor {
-  stroke: var(--color-control);
-  stroke-width: 1.5;
-}
-
-.dimension {
-  path {
-    fill: none;
-    stroke: var(--color-text-muted);
-    stroke-width: 1.25;
-  }
-
-  text {
-    fill: var(--color-text);
+@media (max-width: 59.99rem) {
+  .dimension {
     font-size: 32px;
-    font-weight: 600;
-  }
-}
-
-@media (min-width: 60rem) {
-  .dimension text {
-    font-size: 18px;
   }
 }
