@@ -3,6 +3,7 @@ import type { Shelf } from '../hooks/useShelf.ts'
 import { useShelfDescription } from '../hooks/useShelfDescription.ts'
 import { useTranslation } from '../i18n/context.ts'
 import { needsWallMount } from '../shelf/rules.ts'
+import { ROOM_PALETTES, WALL_COLORS } from '../shelf/walls.ts'
 import { ChoiceGroup } from './ChoiceGroup.tsx'
 import { PriceSummary } from './PriceSummary.tsx'
 import { ShelfDrawing, type DrawingView } from './ShelfDrawing.tsx'
@@ -26,7 +27,7 @@ function FailedModel({ onFailure }: ShelfModelProps) {
   return null
 }
 
-export function Configurator({ config, adjustments, search, changeShelf }: Shelf) {
+export function Configurator({ config, adjustments, wallColor, search, changeShelf, changeWallColor }: Shelf) {
   const { text } = useTranslation()
   const [view, setView] = useState<View>('front')
   const [hasModelFailed, setHasModelFailed] = useState(false)
@@ -53,12 +54,32 @@ export function Configurator({ config, adjustments, search, changeShelf }: Shelf
         <div className={styles.canvas}>
           {view === 'model' ? (
             <Suspense fallback={<ShelfDrawing config={config} view="front" />}>
-              <ShelfModel config={config} description={description} onFailure={handleModelFailure} />
+              <ShelfModel
+                config={config}
+                wallColor={wallColor}
+                description={description}
+                onFailure={handleModelFailure}
+              />
             </Suspense>
           ) : (
             <ShelfDrawing config={config} view={view} changeShelf={changeShelf} />
           )}
         </div>
+        {view === 'model' && (
+          <div className={styles.walls}>
+            <ChoiceGroup
+              label={text.room.wallColor}
+              isLabelHidden
+              selected={wallColor}
+              onChange={changeWallColor}
+              choices={WALL_COLORS.map((value) => ({
+                value,
+                label: text.room.wallColors[value],
+                preview: <span className={styles.paint} style={{ backgroundColor: ROOM_PALETTES[value].wall }} />,
+              }))}
+            />
+          </div>
+        )}
         <div className={styles.notices} role="status">
           {hasModelFailed && view === 'front' && <p>{text.drawing.modelFailed}</p>}
           {notices.map((notice) => (
