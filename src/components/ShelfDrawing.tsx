@@ -1,10 +1,10 @@
 import { useId } from 'react'
 import type { ChangeShelf } from '../hooks/useShelf.ts'
-import { useTranslation } from '../i18n/context.ts'
 import { useFormat } from '../i18n/useFormat.ts'
 import { APPEARANCE } from '../shelf/appearance.ts'
 import { DIMENSION_RANGES, type ShelfConfig } from '../shelf/config.ts'
 import { buildParts, type Part } from '../shelf/parts.ts'
+import { useShelfDescription } from '../hooks/useShelfDescription.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
 import styles from './ShelfDrawing.module.scss'
 
@@ -97,7 +97,6 @@ export function ShelfDrawing({
   hasGrain = true,
   changeShelf,
 }: ShelfDrawingProps) {
-  const { text } = useTranslation()
   const { formatCentimeters } = useFormat()
   const patternId = useId()
   const appearance = APPEARANCE[config.material]
@@ -124,14 +123,7 @@ export function ShelfDrawing({
   const horizontalDimension = view === 'front' ? 'widthCm' : 'depthCm'
   const firstColumn = parts.find(({ id }) => id === 'shelf-1-1')
 
-  const description = text.drawing.description(
-    text.drawing[view],
-    formatCentimeters(shelfWidth),
-    formatCentimeters(shelfHeight),
-    formatCentimeters(shelfDepth),
-    config.columns,
-    config.shelves,
-  )
+  const description = useShelfDescription(config, view)
 
   return (
     <svg

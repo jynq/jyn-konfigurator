@@ -1,18 +1,40 @@
-import { useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react'
 import type { Shelf } from '../hooks/useShelf.ts'
+import { useShelfDescription } from '../hooks/useShelfDescription.ts'
 import { useTranslation } from '../i18n/context.ts'
 import { needsWallMount } from '../shelf/rules.ts'
 import { ChoiceGroup } from './ChoiceGroup.tsx'
 import { PriceSummary } from './PriceSummary.tsx'
 import { ShelfDrawing, type DrawingView } from './ShelfDrawing.tsx'
+import type { ShelfModelProps } from './ShelfModel.tsx'
 import { ShelfForm } from './ShelfForm.tsx'
 import styles from './Configurator.module.scss'
 
-const VIEWS: DrawingView[] = ['front', 'side']
+type View = 'model' | DrawingView
+
+const VIEWS: View[] = ['model', 'front', 'side']
+
+const ShelfModel = lazy<ComponentType<ShelfModelProps>>(() =>
+  import('./ShelfModel.tsx').then(
+    ({ ShelfModel }) => ({ default: ShelfModel }),
+    () => ({ default: FailedModel }),
+  ),
+)
+
+function FailedModel({ onFailure }: ShelfModelProps) {
+  useEffect(onFailure, [onFailure])
+  return null
+}
 
 export function Configurator({ config, adjustments, search, changeShelf }: Shelf) {
   const { text } = useTranslation()
-  const [view, setView] = useState<DrawingView>('front')
+  const [view, setView] = useState<View>('front')
+  const [hasModelFailed, setHasModelFailed] = useState(false)
+  const handleModelFailure = useCallback(() => {
+    setHasModelFailed(true)
+    setView('front')
+  }, [])
+  const description = useShelfDescription(config, view)
   const notices = [...adjustments, ...(needsWallMount(config) ? (['wall-mount'] as const) : [])]
 
   return (
@@ -29,9 +51,16 @@ export function Configurator({ config, adjustments, search, changeShelf }: Shelf
           />
         </div>
         <div className={styles.canvas}>
-          <ShelfDrawing config={config} view={view} changeShelf={changeShelf} />
+          {view === 'model' ? (
+            <Suspense fallback={<ShelfDrawing config={config} view="front" />}>
+              <ShelfModel config={config} description={description} onFailure={handleModelFailure} />
+            </Suspense>
+          ) : (
+            <ShelfDrawing config={config} view={view} changeShelf={changeShelf} />
+          )}
         </div>
         <div className={styles.notices} role="status">
+          {hasModelFailed && view === 'front' && <p>{text.drawing.modelFailed}</p>}
           {notices.map((notice) => (
             <p key={notice} data-notice={notice}>
               {text.notices[notice]}
