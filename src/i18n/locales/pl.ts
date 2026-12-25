@@ -17,6 +17,12 @@ export const pl = {
     millimeters: 'mm',
   },
   form: {
+    sections: {
+      size: 'Wymiary',
+      material: 'Materiał',
+      layout: 'Układ',
+      room: 'Pokój',
+    },
     title: 'Ustawienia regału',
     width: 'Szerokość',
     height: 'Wysokość',
@@ -52,11 +58,13 @@ export const pl = {
     side: 'Bok',
     takeApart: 'Rozłóż na części',
     putTogether: 'Złóż regał',
+    rotateHint: 'Przeciągnij, żeby obrócić',
     modelFailed: 'Nie udało się wczytać widoku 3D, więc widzisz rysunek z przodu.',
     description: (view: string, width: string, height: string, depth: string, columns: number, shelves: number) =>
       `Rysunek regału, widok: ${view}. Szerokość ${width}, wysokość ${height}, głębokość ${depth}. Kolumny: ${columns}, półki w kolumnie: ${shelves}.`,
   },
   room: {
+    belongings: 'Rzeczy na półkach',
     wallColor: 'Kolor ściany',
     wallColors: {
       petrol: 'Morski',

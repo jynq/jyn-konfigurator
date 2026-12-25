@@ -19,6 +19,12 @@ export const en: Messages = {
     millimeters: 'mm',
   },
   form: {
+    sections: {
+      size: 'Size',
+      material: 'Material',
+      layout: 'Layout',
+      room: 'Room',
+    },
     title: 'Shelf settings',
     width: 'Width',
     height: 'Height',
@@ -54,11 +60,13 @@ export const en: Messages = {
     side: 'Side',
     takeApart: 'Take apart',
     putTogether: 'Put together',
+    rotateHint: 'Drag to rotate',
     modelFailed: 'The 3D view could not be loaded, so you see the front drawing.',
     description: (view, width, height, depth, columns, shelves) =>
       `Shelf drawing, view: ${view}. Width ${width}, height ${height}, depth ${depth}. Columns: ${columns}, shelves per column: ${shelves}.`,
   },
   room: {
+    belongings: 'Things on the shelves',
     wallColor: 'Wall color',
     wallColors: {
       petrol: 'Petrol',
