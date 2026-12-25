@@ -58,6 +58,7 @@ export const pl = {
     side: 'Bok',
     takeApart: 'Rozłóż na części',
     putTogether: 'Złóż regał',
+    rotate: 'Obróć regał',
     rotateHint: 'Przeciągnij, żeby obrócić',
     modelFailed: 'Nie udało się wczytać widoku 3D, więc widzisz rysunek z przodu.',
     description: (view: string, width: string, height: string, depth: string, columns: number, shelves: number) =>

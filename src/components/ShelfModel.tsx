@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useTranslation } from '../i18n/context.ts'
 import { useFormat } from '../i18n/useFormat.ts'
 import { useResizeDrag, type ResizeAxis } from '../hooks/useResizeDrag.ts'
 import type { ChangeShelf } from '../hooks/useShelf.ts'
 import {
   createShelfScene,
+  MAX_TURN_DEGREES,
   type HandleName,
   type PlaceHandle,
   type ShelfScene,
@@ -50,6 +52,7 @@ function SizePill({ axis, value, dimension, readCentimetersPerPixel, changeShelf
 }
 
 export function ShelfModel({ sceneState, changeShelf, description, onFailure, onRotate }: ShelfModelProps) {
+  const { text } = useTranslation()
   const { formatCentimeters } = useFormat()
   const frame = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -85,6 +88,22 @@ export function ShelfModel({ sceneState, changeShelf, description, onFailure, on
   return (
     <>
       <div ref={frame} className={styles.frame} />
+      <input
+        type="range"
+        className={`${styles.turn} visually-hidden`}
+        aria-label={text.drawing.rotate}
+        min={-MAX_TURN_DEGREES}
+        max={MAX_TURN_DEGREES}
+        step={5}
+        defaultValue={0}
+        onFocus={(event) => {
+          event.currentTarget.value = String(scene.current?.readTurn() ?? 0)
+        }}
+        onChange={(event) => {
+          scene.current?.turnTo(Number(event.target.value))
+          onRotate()
+        }}
+      />
       <canvas ref={canvas} className={styles.canvas} role="img" aria-label={description} onPointerDown={onRotate} />
       <div aria-hidden>
         {HANDLES.map(({ dimension, axis, arrow }) => (

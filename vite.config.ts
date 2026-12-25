@@ -19,9 +19,26 @@ const localizedHead = (): Plugin => ({
   },
 })
 
+const preloadedModel = (): Plugin => ({
+  name: 'preloaded-model',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, { path, bundle }) => {
+      const directory = '../'.repeat(path.split('/').length - 2) || './'
+      return Object.keys(bundle ?? {})
+        .filter((fileName) => /ShelfModel-[^/]+\.js$/.test(fileName))
+        .map((fileName) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: `${directory}${fileName}` },
+          injectTo: 'head',
+        }))
+    },
+  },
+})
+
 export default defineConfig({
   base: './',
-  plugins: [react(), localizedHead()],
+  plugins: [react(), localizedHead(), preloadedModel()],
   build: { rolldownOptions: { input: ['index.html', 'en/index.html'] } },
   test: {
     environment: 'jsdom',
