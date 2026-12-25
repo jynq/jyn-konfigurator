@@ -16,6 +16,15 @@
   position: absolute;
   top: 0.5rem;
   left: 1rem;
+  z-index: 1;
+
+  &:has(~ .canvas canvas) {
+    padding: 0.5rem;
+
+    label:not(:has(input:checked), :hover) {
+      background: var(--color-surface);
+    }
+  }
 
   > fieldset > div {
     flex-direction: column;
@@ -26,6 +35,22 @@
   height: 34svh;
   min-height: 12rem;
   padding-left: 3.5rem;
+
+  &:has(canvas) {
+    padding-left: 0;
+  }
+}
+
+.walls {
+  overflow-x: auto;
+  padding: 0.5rem 0.125rem;
+}
+
+.paint {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--color-control);
+  border-radius: 50%;
 }
 
 .notices {
@@ -69,7 +94,7 @@
 
   .stage {
     position: relative;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     min-height: 0;
     padding: 1.5rem 2rem;
     border-bottom: 0;
