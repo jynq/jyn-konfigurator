@@ -1,5 +1,6 @@
 import type { ChangeShelf } from '../hooks/useShelf.ts'
 import { useTranslation } from '../i18n/context.ts'
+import { useFormat } from '../i18n/useFormat.ts'
 import { APPEARANCE } from '../shelf/appearance.ts'
 import { DIMENSION_RANGES, MATERIALS, THICKNESSES, type ShelfConfig } from '../shelf/config.ts'
 import { columnRange, shelfRange } from '../shelf/rules.ts'
@@ -16,6 +17,7 @@ const DIMENSIONS = [
 
 export function ShelfForm({ config, changeShelf }: { config: ShelfConfig; changeShelf: ChangeShelf }) {
   const { text } = useTranslation()
+  const { formatMillimeters } = useFormat()
 
   return (
     <section className={styles.form} aria-label={text.form.title}>
@@ -48,7 +50,7 @@ export function ShelfForm({ config, changeShelf }: { config: ShelfConfig; change
         label={text.form.thickness}
         selected={config.thicknessMm}
         onChange={(thicknessMm) => changeShelf({ thicknessMm })}
-        choices={THICKNESSES.map((thickness) => ({ value: thickness, label: `${thickness} mm` }))}
+        choices={THICKNESSES.map((thickness) => ({ value: thickness, label: formatMillimeters(thickness) }))}
       />
       <Stepper
         label={text.form.columns}
