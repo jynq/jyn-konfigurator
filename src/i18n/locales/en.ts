@@ -61,4 +61,9 @@ export const en: Messages = {
     vat: 'VAT 23%',
     demo: 'Prices are examples. This is a demo, not an offer.',
   },
+  share: {
+    copy: 'Copy link',
+    copied: 'Copied',
+    failed: 'Copying failed. The link to this shelf is in the address bar.',
+  },
 }

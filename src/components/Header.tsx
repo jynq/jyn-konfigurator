@@ -3,7 +3,7 @@ import { useTranslation } from '../i18n/context.ts'
 import { LANGUAGES, languageHref } from '../i18n/index.ts'
 import styles from './Header.module.scss'
 
-export function Header() {
+export function Header({ search }: { search: string }) {
   const { language, text } = useTranslation()
   const { colorScheme, toggleColorScheme } = useColorScheme()
   const themeLabel = colorScheme === 'dark' ? text.header.switchToLight : text.header.switchToDark
@@ -15,7 +15,7 @@ export function Header() {
         {LANGUAGES.map(({ code, label }) => (
           <a
             key={code}
-            href={languageHref(language, code, window.location.search)}
+            href={languageHref(language, code, search)}
             hrefLang={code}
             lang={code}
             aria-current={code === language ? 'page' : undefined}

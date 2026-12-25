@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { DEFAULT_CONFIG, type ShelfConfig } from '../shelf/config.ts'
+import type { ShelfConfig } from '../shelf/config.ts'
+import { configFromSearch, configToSearch } from '../shelf/link.ts'
 import { normalizeShelf, type NormalizedShelf } from '../shelf/rules.ts'
 
 export type ChangeShelf = (changes: Partial<ShelfConfig>) => void
@@ -15,9 +16,11 @@ function applyChanges(current: ShelfState, changes: Partial<ShelfConfig>): Shelf
 
 export function useShelf() {
   const [{ config, adjustments }, setShelf] = useState<ShelfState>(() => ({
-    ...normalizeShelf(DEFAULT_CONFIG),
+    ...normalizeShelf(configFromSearch(window.location.search)),
     lastChanged: '',
   }))
   const changeShelf = useCallback<ChangeShelf>((changes) => setShelf((current) => applyChanges(current, changes)), [])
-  return { config, adjustments, changeShelf }
+  return { config, adjustments, search: configToSearch(config), changeShelf }
 }
+
+export type Shelf = ReturnType<typeof useShelf>

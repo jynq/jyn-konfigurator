@@ -1,11 +1,12 @@
 import { useTranslation } from '../i18n/context.ts'
 import { useFormat } from '../i18n/useFormat.ts'
 import type { PriceBreakdown } from '../shelf/price.ts'
+import { CopyLinkButton } from './CopyLinkButton.tsx'
 import styles from './PriceSummary.module.scss'
 
 const BREAKDOWN_ROWS = ['board', 'edges', 'assembly', 'back', 'fixedFee', 'margin', 'net', 'vat'] as const
 
-export function PriceSummary({ price }: { price: PriceBreakdown }) {
+export function PriceSummary({ price, search }: { price: PriceBreakdown; search: string }) {
   const { text } = useTranslation()
   const { formatPrice } = useFormat()
 
@@ -26,6 +27,7 @@ export function PriceSummary({ price }: { price: PriceBreakdown }) {
           ))}
         </dl>
       </details>
+      <CopyLinkButton search={search} />
       <p>{text.price.demo}</p>
     </section>
   )
