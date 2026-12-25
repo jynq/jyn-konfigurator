@@ -18,6 +18,7 @@ import {
   type Vector3,
 } from 'three'
 import { ROOM_PALETTES, type WallColor } from '../shelf/walls.ts'
+import { SKIRTING_DEPTH } from './boards.ts'
 import { createRoomArt, readDrawingBox, type DrawingName } from './roomArt.ts'
 import { buildSunPatch, drawFloor, drawRug } from './roomSurfaces.ts'
 
@@ -59,8 +60,10 @@ export function createRoom(scene: Scene, sun: DirectionalLight, shadowMapSize: n
   wall.position.y = WALL_HEIGHT / 2
   wall.receiveShadow = true
 
-  const skirting = add(new Mesh(new BoxGeometry(ROOM_SIZE, 0.13, 0.02), new MeshStandardMaterial({ roughness: 0.8 })))
-  skirting.position.set(0, 0.065, 0.008)
+  const skirting = add(
+    new Mesh(new BoxGeometry(ROOM_SIZE, 0.13, SKIRTING_DEPTH / 1000), new MeshStandardMaterial({ roughness: 0.8 })),
+  )
+  skirting.position.set(0, 0.065, SKIRTING_DEPTH / 2000)
   skirting.receiveShadow = true
 
   const floorSurface = createSurfaceTexture()
@@ -107,7 +110,7 @@ export function createRoom(scene: Scene, sun: DirectionalLight, shadowMapSize: n
 
   const windowCutout = addCutout('window-day')
   windowCutout.castShadow = false
-  windowCutout.position.set(0.35, 0, 0.03)
+  windowCutout.position.set(0.35, 0, 0.012)
   const plant = addCutout('plant')
   const armchair = addCutout('armchair')
   armchair.geometry.translate(-0.43, 0, 0)
