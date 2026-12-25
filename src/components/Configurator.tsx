@@ -29,7 +29,7 @@ export function Configurator({ config, adjustments, search, changeShelf }: Shelf
           />
         </div>
         <div className={styles.canvas}>
-          <ShelfDrawing config={config} view={view} />
+          <ShelfDrawing config={config} view={view} changeShelf={changeShelf} />
         </div>
         <div className={styles.notices} role="status">
           {notices.map((notice) => (

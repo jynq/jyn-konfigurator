@@ -74,8 +74,8 @@ export async function createShelfPdf({ config, language, link }: ShelfPdfOptions
   write(formatDate(new Date()), RIGHT_EDGE, 25, { color: MUTED, align: 'right' })
   rule(MARGIN, 31, PAGE_WIDTH - 2 * MARGIN)
 
-  await drawView('front', MARGIN - 6, 36, 114, 102)
-  await drawView('side', 104, 36, 114, 102)
+  await drawView('front', MARGIN - 6, 36, 105, 102)
+  await drawView('side', 104, 36, 105, 102)
 
   const tableTop = 152
   const parameters: [string, string][] = [

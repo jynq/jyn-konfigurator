@@ -1,0 +1,54 @@
+.handle {
+  touch-action: none;
+  user-select: none;
+}
+
+.horizontal {
+  cursor: ew-resize;
+}
+
+.vertical {
+  cursor: ns-resize;
+}
+
+.hitArea {
+  fill: transparent;
+  stroke: none;
+}
+
+.grip {
+  circle {
+    fill: var(--color-surface);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .handle:hover &,
+  .handle:active & {
+    circle {
+      fill: var(--color-accent);
+    }
+
+    path {
+      stroke: var(--color-on-accent);
+    }
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .hitArea {
+    r: 60px;
+  }
+
+  .grip {
+    scale: 1.9;
+  }
+}
