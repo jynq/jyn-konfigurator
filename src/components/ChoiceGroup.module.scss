@@ -50,3 +50,10 @@
     outline-offset: 2px;
   }
 }
+
+@media (forced-colors: active) {
+  .choice:has(input:checked) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+}
