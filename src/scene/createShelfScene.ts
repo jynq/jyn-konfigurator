@@ -24,7 +24,7 @@ import type { Material, ShelfConfig } from '../shelf/config.ts'
 import { buildCompartments, buildParts } from '../shelf/parts.ts'
 import { buildBelongingsGeometry } from './belongingGeometry.ts'
 import { arrangeBelongings, type Belonging } from './belongings.ts'
-import { buildBoardGeometry, layPlywoodEdge, placeBoard } from './boards.ts'
+import { buildBoardGeometry, layPlywoodEdge, placeBoard, shelfDistanceFromWall } from './boards.ts'
 import { createRoom, type RoomLook, type ShelfSize } from './createRoom.ts'
 import { advanceSpring, isSettled, settledAt } from './spring.ts'
 import { drawPlywoodEdge, drawWood } from './woodTexture.ts'
@@ -54,8 +54,6 @@ const SHADOW_MAP_SIZE = 2048
 const TOUCH_SHADOW_MAP_SIZE = 1024
 const DAY_ENVIRONMENT = 0.62
 const EVENING_ENVIRONMENT = 0.27
-const WALL_GAP = 0.008
-const SPREAD_FORWARD = 0.64
 const VIEW_HALF_WIDTH = 1.5
 const VIEW_MIN_TOP = 2.47
 const VIEW_BELOW_FLOOR = 0.13
@@ -261,7 +259,7 @@ export function createShelfScene(
       renderer.shadowMap.needsUpdate = true
     }
     const size = { width: widthCm / 100, height: heightCm / 100, depth: depthCm / 100, spread }
-    shelf.position.z = size.depth / 2 + WALL_GAP + spread * SPREAD_FORWARD
+    shelf.position.z = shelfDistanceFromWall(depthCm, spread) * METERS_PER_MILLIMETER
     frameRoom(size)
     const isTurning = controls.update()
     room.arrange(size, camera.position)

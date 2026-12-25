@@ -3,7 +3,10 @@ import type { ShelfConfig } from '../shelf/config.ts'
 import type { Part } from '../shelf/parts.ts'
 import { TEXTURE_LENGTH_MM, TEXTURE_WIDTH_MM } from './woodTexture.ts'
 
-const BACK_THICKNESS = 4
+export const BACK_THICKNESS = 4
+export const SKIRTING_DEPTH = 18
+const WALL_GAP = SKIRTING_DEPTH + 14
+const SPREAD_FORWARD = 640
 const FRONT_FACE_START = 16
 const BACK_FACE_END = 24
 const GOLDEN_RATIO = 0.618
@@ -31,6 +34,9 @@ export function layPlywoodEdge(geometry: BoxGeometry, part: Part) {
     uv.setXY(vertex, 0, across + 0.5)
   }
 }
+
+export const shelfDistanceFromWall = (depthCm: number, spread: number) =>
+  depthCm * 5 + WALL_GAP + spread * SPREAD_FORWARD
 
 export function placeBoard(part: Part, config: ShelfConfig, spread: number) {
   const { widthCm, heightCm, depthCm, columns, shelves } = config

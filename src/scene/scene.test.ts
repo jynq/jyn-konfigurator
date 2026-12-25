@@ -4,7 +4,7 @@ import { buildCompartments, buildParts } from '../shelf/parts.ts'
 import { normalizeShelf } from '../shelf/rules.ts'
 import { buildBelongingsGeometry } from './belongingGeometry.ts'
 import { arrangeBelongings } from './belongings.ts'
-import { placeBoard } from './boards.ts'
+import { BACK_THICKNESS, placeBoard, shelfDistanceFromWall, SKIRTING_DEPTH } from './boards.ts'
 import { advanceSpring, isSettled, settledAt } from './spring.ts'
 
 const SHELVES: ShelfConfig[] = [
@@ -53,6 +53,11 @@ describe('placeBoard', () => {
     expect(placeBoard(board('side-left'), DEFAULT_CONFIG, 1).x).toBeLessThan(-891)
     expect(placeBoard(board('top'), DEFAULT_CONFIG, 1).y).toBeGreaterThan(1991)
     expect(placeBoard(board('back'), DEFAULT_CONFIG, 1).z).toBeLessThan(-600)
+  })
+
+  it.each([-0.05, 0, 0.05, 1])('keeps the back in front of the skirting board at spread %d', (spread) => {
+    const back = placeBoard(board('back'), DEFAULT_CONFIG, spread).z - BACK_THICKNESS / 2
+    expect(shelfDistanceFromWall(DEFAULT_CONFIG.depthCm, spread) + back).toBeGreaterThan(SKIRTING_DEPTH)
   })
 })
 
