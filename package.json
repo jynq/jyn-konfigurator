@@ -10,13 +10,17 @@
     "lint": "oxlint && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:prototype": "vite build --mode prototype --config vite.prototype.config.ts"
   },
   "dependencies": {
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@types/three": "^0.188.0",
     "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "svg2pdf.js": "^2.10.0",
+    "three": "^0.188.0",
     "uqr": "^0.1.3",
     "zod": "^4.6.7"
   },
@@ -34,6 +38,7 @@
     "sass": "^1.109.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   },
   "engines": {

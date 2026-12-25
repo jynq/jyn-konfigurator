@@ -1,0 +1,46 @@
+.page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.variant {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.switcher {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #17181c;
+
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+
+    &:hover {
+      background: #33353c;
+    }
+
+    &[aria-current] {
+      background: #fff;
+      color: #17181c;
+      font-weight: 700;
+    }
+
+    &:focus-visible {
+      outline-color: #fff;
+    }
+  }
+}
