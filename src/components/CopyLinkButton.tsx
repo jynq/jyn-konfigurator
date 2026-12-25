@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { copyText } from '../copyText.ts'
 import { useTranslation } from '../i18n/context.ts'
 import styles from './ShareActions.module.scss'
 
@@ -20,7 +21,7 @@ export function CopyLinkButton({ search }: { search: string }) {
   const copyLink = async () => {
     window.history.replaceState(null, '', search)
     try {
-      await navigator.clipboard.writeText(window.location.href)
+      await copyText(window.location.href)
       setResult({ search, status: 'copied' })
     } catch {
       setResult({ search, status: 'failed' })
