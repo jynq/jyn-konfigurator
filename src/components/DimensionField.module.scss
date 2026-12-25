@@ -1,0 +1,92 @@
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+
+  label {
+    font-weight: 500;
+  }
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-text-muted);
+
+  input {
+    width: 4.25rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+.slider {
+  --track-size: 0.375rem;
+  --thumb-size: 1.375rem;
+
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2.5rem;
+  margin: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: var(--track-size);
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--color-accent) var(--slider-progress),
+      var(--color-control) var(--slider-progress)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    margin-top: calc((var(--track-size) - var(--thumb-size)) / 2);
+    border: 3px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+    appearance: none;
+  }
+
+  &::-moz-range-track {
+    height: var(--track-size);
+    border-radius: 999px;
+    background: var(--color-control);
+  }
+
+  &::-moz-range-progress {
+    height: var(--track-size);
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 3px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+}
