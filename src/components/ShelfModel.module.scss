@@ -15,6 +15,11 @@
   }
 }
 
+.turn:focus-visible + .canvas {
+  outline: 3px solid var(--color-text);
+  outline-offset: -6px;
+}
+
 .anchor {
   position: absolute;
   top: 0;

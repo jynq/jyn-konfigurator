@@ -60,6 +60,7 @@ export const en: Messages = {
     side: 'Side',
     takeApart: 'Take apart',
     putTogether: 'Put together',
+    rotate: 'Rotate the shelf',
     rotateHint: 'Drag to rotate',
     modelFailed: 'The 3D view could not be loaded, so you see the front drawing.',
     description: (view, width, height, depth, columns, shelves) =>

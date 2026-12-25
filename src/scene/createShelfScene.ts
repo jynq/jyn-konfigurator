@@ -3,6 +3,7 @@ import {
   CanvasTexture,
   DirectionalLight,
   Group,
+  MathUtils,
   Mesh,
   MeshStandardMaterial,
   NeutralToneMapping,
@@ -12,6 +13,7 @@ import {
   RepeatWrapping,
   Scene,
   SRGBColorSpace,
+  Spherical,
   Vector3,
   WebGLRenderer,
   type BufferGeometry,
@@ -31,7 +33,13 @@ export type ShelfSceneState = RoomLook & { config: ShelfConfig; isApart: boolean
 export type HandleName = 'widthCm' | 'heightCm'
 export type HandlePlace = { left: number; top: number; centimetersPerPixel: number; isVisible: boolean }
 export type PlaceHandle = (name: HandleName, place: HandlePlace) => void
-export type ShelfScene = { update: (state: ShelfSceneState) => void; destroy: () => void }
+export const MAX_TURN_DEGREES = 40
+export type ShelfScene = {
+  readTurn: () => number
+  turnTo: (degrees: number) => void
+  update: (state: ShelfSceneState) => void
+  destroy: () => void
+}
 
 type BoardMaterials = { face: MeshStandardMaterial; edge: MeshStandardMaterial }
 
@@ -83,6 +91,7 @@ export function createShelfScene(
   renderer.toneMappingExposure = 1.05
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.autoUpdate = !hasTouchScreen()
 
   const scene = new Scene()
   const environmentGenerator = new PMREMGenerator(renderer)
@@ -120,8 +129,8 @@ export function createShelfScene(
   controls.enableZoom = false
   controls.enableDamping = !prefersReducedMotion()
   controls.rotateSpeed = 0.45
-  controls.minAzimuthAngle = -0.72
-  controls.maxAzimuthAngle = 0.72
+  controls.minAzimuthAngle = -MathUtils.degToRad(MAX_TURN_DEGREES)
+  controls.maxAzimuthAngle = MathUtils.degToRad(MAX_TURN_DEGREES)
   controls.minPolarAngle = 1.12
   controls.maxPolarAngle = Math.PI / 2 - 0.02
   canvas.style.touchAction = 'pan-y'
@@ -154,6 +163,7 @@ export function createShelfScene(
 
   let state = initialState
   let frame = 0
+  let hasShapeChanged = true
   let previousTime: number | null = null
   const readTargets = () => [state.config.widthCm, state.config.heightCm, state.config.depthCm, state.isApart ? 1 : 0]
   let springs = readTargets().map(settledAt)
@@ -245,8 +255,11 @@ export function createShelfScene(
         )
     const [widthCm, heightCm, depthCm, spread] = springs.map(({ value }) => value)
     const visibleConfig = { ...state.config, widthCm, heightCm, depthCm }
-    drawBoards(visibleConfig, spread)
-    drawBelongings(visibleConfig, Math.max(0, spread))
+    if (hasShapeChanged) {
+      drawBoards(visibleConfig, spread)
+      drawBelongings(visibleConfig, Math.max(0, spread))
+      renderer.shadowMap.needsUpdate = true
+    }
     const size = { width: widthCm / 100, height: heightCm / 100, depth: depthCm / 100, spread }
     shelf.position.z = size.depth / 2 + WALL_GAP + spread * SPREAD_FORWARD
     frameRoom(size)
@@ -254,7 +267,8 @@ export function createShelfScene(
     room.arrange(size, camera.position)
     renderer.render(scene, camera)
     placeHandles(size)
-    if (isTurning || springs.some((spring, position) => !isSettled(spring, targets[position]))) {
+    hasShapeChanged = springs.some((spring, position) => !isSettled(spring, targets[position]))
+    if (isTurning || hasShapeChanged) {
       previousTime = time
       requestDraw()
     }
@@ -263,6 +277,11 @@ export function createShelfScene(
   const requestDraw = () => {
     if (frame) return
     frame = requestAnimationFrame(draw)
+  }
+
+  const requestReshape = () => {
+    hasShapeChanged = true
+    requestDraw()
   }
 
   const resize = () => {
@@ -285,7 +304,7 @@ export function createShelfScene(
     requestDraw()
   }
 
-  const room = createRoom(scene, sun, shadowMapSize, requestDraw)
+  const room = createRoom(scene, sun, shadowMapSize, requestReshape)
   const showLook = (look: RoomLook) => {
     room.setLook(look)
     scene.environmentIntensity = look.isEvening ? EVENING_ENVIRONMENT : DAY_ENVIRONMENT
@@ -296,7 +315,7 @@ export function createShelfScene(
   resizeObserver.observe(canvas)
   resizeObserver.observe(frameElement)
   controls.addEventListener('change', requestDraw)
-  canvas.addEventListener('webglcontextrestored', requestDraw)
+  canvas.addEventListener('webglcontextrestored', requestReshape)
 
   return {
     update(nextState) {
@@ -307,12 +326,19 @@ export function createShelfScene(
       )
         showLook(nextState)
       state = nextState
+      requestReshape()
+    },
+    readTurn: () => Math.round(MathUtils.radToDeg(controls.getAzimuthalAngle())),
+    turnTo(degrees) {
+      const position = new Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+      position.theta = MathUtils.degToRad(degrees)
+      camera.position.setFromSpherical(position).add(controls.target)
       requestDraw()
     },
     destroy() {
       cancelAnimationFrame(frame)
       resizeObserver.disconnect()
-      canvas.removeEventListener('webglcontextrestored', requestDraw)
+      canvas.removeEventListener('webglcontextrestored', requestReshape)
       controls.dispose()
       clearGroup(boards)
       clearGroup(belongings)
