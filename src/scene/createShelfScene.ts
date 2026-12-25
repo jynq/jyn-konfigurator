@@ -8,13 +8,10 @@ import {
   NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
   PMREMGenerator,
   RepeatWrapping,
   Scene,
-  ShadowMaterial,
   SRGBColorSpace,
-  Vector3,
   WebGLRenderer,
   type BufferGeometry,
 } from 'three'
@@ -25,10 +22,11 @@ import { buildCompartments, buildParts } from '../shelf/parts.ts'
 import { buildBelongingsGeometry } from './belongingGeometry.ts'
 import { arrangeBelongings, type Belonging } from './belongings.ts'
 import { buildBoardGeometry, layPlywoodEdge, placeBoard } from './boards.ts'
+import { createRoom, type RoomLook, type ShelfSize } from './createRoom.ts'
 import { advanceSpring, isSettled, settledAt } from './spring.ts'
 import { drawPlywoodEdge, drawWood } from './woodTexture.ts'
 
-export type ShelfSceneState = { config: ShelfConfig; isApart: boolean }
+export type ShelfSceneState = RoomLook & { config: ShelfConfig; isApart: boolean }
 export type ShelfScene = { update: (state: ShelfSceneState) => void; destroy: () => void }
 
 type BoardMaterials = { face: MeshStandardMaterial; edge: MeshStandardMaterial }
@@ -40,10 +38,18 @@ const MAX_ELAPSED_SECONDS = 0.1
 const FIRST_FRAME_MS = 16
 const SPREAD_SPEED = 0.6
 const BELONGINGS_VISIBLE_UNTIL = 0.35
-const SHADOW_REACH = 2.6
-const FRAMING_MARGIN = 0.16
-const FRAMING_TIGHTNESS = 1.1
+const SHADOW_MAP_SIZE = 2048
+const TOUCH_SHADOW_MAP_SIZE = 1024
+const DAY_ENVIRONMENT = 0.62
+const EVENING_ENVIRONMENT = 0.27
+const WALL_GAP = 0.008
+const SPREAD_FORWARD = 0.64
+const VIEW_HALF_WIDTH = 1.5
+const VIEW_MIN_TOP = 2.47
+const VIEW_BELOW_FLOOR = 0.13
+const SPACE_FOR_CAT = 0.4
 
+const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const describeBelongings = (belongings: Belonging[], depth: number) =>
@@ -60,7 +66,8 @@ function clearGroup(group: Group) {
 }
 
 export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfSceneState): ShelfScene {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
+  const shadowMapSize = hasTouchScreen() ? TOUCH_SHADOW_MAP_SIZE : SHADOW_MAP_SIZE
+  const renderer = new WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio))
   renderer.toneMapping = NeutralToneMapping
   renderer.toneMappingExposure = 1.05
@@ -71,44 +78,41 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
   const environmentGenerator = new PMREMGenerator(renderer)
   const environment = environmentGenerator.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = environment.texture
-  scene.environmentIntensity = 0.62
 
-  const sun = new DirectionalLight('#fff1dc', 2.7)
-  sun.position.set(-1.5, 5.6, 4.2)
+  const sun = new DirectionalLight()
+  sun.position.set(-3.2, 4.6, 4.8)
+  sun.target.position.set(0.2, 1, 0)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.setScalar(shadowMapSize)
   sun.shadow.radius = 5
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 0.012
   Object.assign(sun.shadow.camera, {
-    left: -SHADOW_REACH,
-    right: SHADOW_REACH,
-    top: SHADOW_REACH,
-    bottom: -SHADOW_REACH,
+    left: -4.2,
+    right: 4.2,
+    top: 3.4,
+    bottom: -3.4,
     near: 0.5,
-    far: 14,
+    far: 16,
   })
-  const floor = new Mesh(new PlaneGeometry(30, 30), new ShadowMaterial({ opacity: 0.28 }))
-  floor.rotation.x = -Math.PI / 2
-  floor.receiveShadow = true
 
   const shelf = new Group()
   shelf.scale.setScalar(METERS_PER_MILLIMETER)
   const boards = new Group()
   const belongings = new Group()
   shelf.add(boards, belongings)
-  scene.add(sun, sun.target, floor, shelf)
+  scene.add(sun, sun.target, shelf)
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40)
-  camera.position.set(2.9, 1.7, 6)
+  camera.position.set(1.8, 0.55, 6)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
   controls.enableZoom = false
   controls.enableDamping = !prefersReducedMotion()
-  controls.rotateSpeed = 0.5
-  controls.minAzimuthAngle = -1.2
-  controls.maxAzimuthAngle = 1.2
-  controls.minPolarAngle = 0.8
+  controls.rotateSpeed = 0.45
+  controls.minAzimuthAngle = -0.72
+  controls.maxAzimuthAngle = 0.72
+  controls.minPolarAngle = 1.12
   controls.maxPolarAngle = Math.PI / 2 - 0.02
   canvas.style.touchAction = 'pan-y'
 
@@ -194,14 +198,13 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     }
   }
 
-  const frameShelf = ({ widthCm, heightCm, depthCm }: ShelfConfig, spread: number) => {
-    const radius = (Math.hypot(widthCm, heightCm, depthCm) / 200) * (1 + spread * 0.38) + FRAMING_MARGIN
-    const halfAngle = Math.atan(Math.tan((FIELD_OF_VIEW * Math.PI) / 360) * Math.min(1, camera.aspect * 0.95))
-    const distance = radius / Math.sin(halfAngle) / FRAMING_TIGHTNESS
+  const frameRoom = ({ height, depth, spread }: ShelfSize) => {
+    const viewHeight = Math.max(VIEW_MIN_TOP, height + SPACE_FOR_CAT) + VIEW_BELOW_FLOOR
+    const halfHeight = Math.max(viewHeight / 2, VIEW_HALF_WIDTH / camera.aspect)
+    const distance = (halfHeight * (1 + spread * 0.17)) / Math.tan((FIELD_OF_VIEW * Math.PI) / 360) + depth
     const direction = camera.position.clone().sub(controls.target).normalize()
-    controls.target.copy(new Vector3(0, (heightCm / 200) * (1 + spread * 0.15), 0))
+    controls.target.set(0, viewHeight / 2 - VIEW_BELOW_FLOOR + spread * 0.12, depth / 2 + spread * 0.5)
     camera.position.copy(controls.target).addScaledVector(direction, distance)
-    sun.target.position.copy(controls.target)
   }
 
   const draw = (time: number) => {
@@ -218,8 +221,11 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     const visibleConfig = { ...state.config, widthCm, heightCm, depthCm }
     drawBoards(visibleConfig, spread)
     drawBelongings(visibleConfig, Math.max(0, spread))
-    frameShelf(visibleConfig, spread)
+    const size = { width: widthCm / 100, height: heightCm / 100, depth: depthCm / 100, spread }
+    shelf.position.z = size.depth / 2 + WALL_GAP + spread * SPREAD_FORWARD
+    frameRoom(size)
     const isTurning = controls.update()
+    room.arrange(size, camera.position)
     renderer.render(scene, camera)
     if (isTurning || springs.some((spring, position) => !isSettled(spring, targets[position]))) {
       previousTime = time
@@ -241,6 +247,13 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     requestDraw()
   }
 
+  const room = createRoom(scene, sun, shadowMapSize, requestDraw)
+  const showLook = (look: RoomLook) => {
+    room.setLook(look)
+    scene.environmentIntensity = look.isEvening ? EVENING_ENVIRONMENT : DAY_ENVIRONMENT
+  }
+  showLook(initialState)
+
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(canvas)
   controls.addEventListener('change', requestDraw)
@@ -248,6 +261,7 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
 
   return {
     update(nextState) {
+      if (nextState.wallColor !== state.wallColor || nextState.isEvening !== state.isEvening) showLook(nextState)
       state = nextState
       requestDraw()
     },
@@ -258,8 +272,7 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
       controls.dispose()
       clearGroup(boards)
       clearGroup(belongings)
-      floor.geometry.dispose()
-      floor.material.dispose()
+      room.destroy()
       belongingMaterial.dispose()
       for (const { face, edge } of boardMaterials.values())
         for (const material of new Set([face, edge])) {

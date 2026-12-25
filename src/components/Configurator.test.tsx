@@ -9,7 +9,7 @@ import { downloadShelfPdf } from '../pdf/createShelfPdf.tsx'
 vi.mock('../scene/createShelfScene.ts', () => ({ createShelfScene: vi.fn() }))
 vi.mock('../pdf/createShelfPdf.tsx', () => ({ downloadShelfPdf: vi.fn() }))
 
-const { form, materials, notices, drawing, share, pdf } = messages.en
+const { header, form, materials, notices, drawing, room, share, pdf } = messages.en
 const grossPrice = () => screen.getByTestId('gross-price').textContent
 const numberField = (label: string) => screen.getByRole('spinbutton', { name: form.inCentimeters(label) })
 const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
@@ -162,11 +162,38 @@ describe('Configurator', () => {
     render(<App language="en" />)
     await user.click(screen.getByRole('radio', { name: drawing.model }))
     await user.click(await screen.findByRole('button', { name: drawing.takeApart }))
-    expect(update).toHaveBeenLastCalledWith({ config: expect.objectContaining({ widthCm: 180 }), isApart: true })
+    expect(update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ config: expect.objectContaining({ widthCm: 180 }), isApart: true }),
+    )
     expect(screen.getByRole('button', { name: drawing.putTogether })).toBeInTheDocument()
 
     fireEvent.change(screen.getByRole('slider', { name: form.width }), { target: { value: '150' } })
-    expect(update).toHaveBeenLastCalledWith({ config: expect.objectContaining({ widthCm: 150 }), isApart: true })
+    expect(update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ config: expect.objectContaining({ widthCm: 150 }), isApart: true }),
+    )
+  })
+
+  it('paints the wall and keeps the color in the link', async () => {
+    const user = userEvent.setup()
+    const update = vi.fn()
+    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    render(<App language="en" />)
+    expect(screen.queryByRole('radio', { name: room.wallColors.rose })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: drawing.model }))
+    await user.click(screen.getByRole('radio', { name: room.wallColors.rose }))
+    await waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ wallColor: 'rose' })))
+    await waitFor(() => expect(window.location.search).toContain('r=rose'))
+  })
+
+  it('turns the lamp on in the dark theme', async () => {
+    const user = userEvent.setup()
+    const update = vi.fn()
+    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    render(<App language="en" />)
+    await user.click(screen.getByRole('radio', { name: drawing.model }))
+    await waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ isEvening: false })))
+    await user.click(screen.getByRole('button', { name: header.switchToDark }))
+    expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ isEvening: true }))
   })
 
   it('returns to the front drawing when 3D is not available', async () => {

@@ -56,6 +56,15 @@ export const pl = {
     description: (view: string, width: string, height: string, depth: string, columns: number, shelves: number) =>
       `Rysunek regału, widok: ${view}. Szerokość ${width}, wysokość ${height}, głębokość ${depth}. Kolumny: ${columns}, półki w kolumnie: ${shelves}.`,
   },
+  room: {
+    wallColor: 'Kolor ściany',
+    wallColors: {
+      petrol: 'Morski',
+      rose: 'Różany',
+      mustard: 'Musztardowy',
+      chalk: 'Kredowy',
+    },
+  },
   price: {
     title: 'Cena brutto',
     breakdown: 'Szczegóły',

@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
+import { useColorScheme } from '../hooks/useColorScheme.ts'
 import { useTranslation } from '../i18n/context.ts'
 import { createShelfScene, type ShelfScene } from '../scene/createShelfScene.ts'
 import type { ShelfConfig } from '../shelf/config.ts'
+import type { WallColor } from '../shelf/walls.ts'
 import styles from './ShelfModel.module.scss'
 
-export type ShelfModelProps = { config: ShelfConfig; description: string; onFailure: () => void }
+export type ShelfModelProps = {
+  config: ShelfConfig
+  wallColor: WallColor
+  description: string
+  onFailure: () => void
+}
 
-export function ShelfModel({ config, description, onFailure }: ShelfModelProps) {
+export function ShelfModel({ config, wallColor, description, onFailure }: ShelfModelProps) {
   const { text } = useTranslation()
+  const isEvening = useColorScheme().colorScheme === 'dark'
   const [isApart, setIsApart] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<ShelfScene | null>(null)
-  const latestState = useRef({ config, isApart })
+  const latestState = useRef({ config, wallColor, isEvening, isApart })
 
   useEffect(() => {
     try {
@@ -26,9 +34,9 @@ export function ShelfModel({ config, description, onFailure }: ShelfModelProps) 
   }, [onFailure])
 
   useEffect(() => {
-    latestState.current = { config, isApart }
+    latestState.current = { config, wallColor, isEvening, isApart }
     scene.current?.update(latestState.current)
-  }, [config, isApart])
+  }, [config, wallColor, isEvening, isApart])
 
   return (
     <div className={styles.model}>

@@ -58,6 +58,15 @@ export const en: Messages = {
     description: (view, width, height, depth, columns, shelves) =>
       `Shelf drawing, view: ${view}. Width ${width}, height ${height}, depth ${depth}. Columns: ${columns}, shelves per column: ${shelves}.`,
   },
+  room: {
+    wallColor: 'Wall color',
+    wallColors: {
+      petrol: 'Petrol',
+      rose: 'Rose',
+      mustard: 'Mustard',
+      chalk: 'Chalk',
+    },
+  },
   price: {
     title: 'Price incl. VAT',
     breakdown: 'Details',
