@@ -17,3 +17,5 @@ afterEach(() => {
   document.querySelector('meta[name="color-scheme"]')?.remove()
   window.history.replaceState(null, '', '/')
 })
+
+Element.prototype.setPointerCapture = () => {}

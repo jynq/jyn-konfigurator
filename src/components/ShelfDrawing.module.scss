@@ -5,6 +5,21 @@
   min-height: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .drawing rect {
+    transition:
+      x 0.14s ease-out,
+      y 0.14s ease-out,
+      width 0.14s ease-out,
+      height 0.14s ease-out,
+      opacity 0.3s ease-out;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
 @media (max-width: 59.99rem) {
   .dimension {
     font-size: 32px;
