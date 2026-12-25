@@ -9,7 +9,7 @@ type DragPillProps = {
   axis: 'horizontal' | 'vertical'
   value: number
   range: Range
-  centimetersPerPixel: number
+  centimetersPerPixel: number | (() => number)
   onChange: (value: number) => void
   children: ReactNode
 }
@@ -27,6 +27,7 @@ export function DragPill(props: DragPillProps) {
   const { className, style, label, valueText, axis, value, range, centimetersPerPixel, onChange, children } = props
   const start = useRef<{ position: number; value: number } | null>(null)
   const position = (event: PointerEvent) => (axis === 'horizontal' ? event.clientX : -event.clientY)
+  const scale = () => (typeof centimetersPerPixel === 'function' ? centimetersPerPixel() : centimetersPerPixel)
   const change = (next: number) => {
     const clamped = Math.min(range.max, Math.max(range.min, Math.round(next)))
     if (clamped !== value) onChange(clamped)
@@ -56,8 +57,7 @@ export function DragPill(props: DragPillProps) {
         start.current = { position: position(event), value }
       }}
       onPointerMove={(event) => {
-        if (start.current)
-          change(start.current.value + (position(event) - start.current.position) * centimetersPerPixel)
+        if (start.current) change(start.current.value + (position(event) - start.current.position) * scale())
       }}
       onPointerUp={() => (start.current = null)}
       onPointerCancel={() => (start.current = null)}

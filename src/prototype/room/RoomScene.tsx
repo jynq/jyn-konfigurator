@@ -62,7 +62,7 @@ const PLANT_LEAVES = [
   [78, 0.75, 0],
 ]
 
-function Window({ isEvening }: { isEvening: boolean }) {
+export function Window({ isEvening }: { isEvening: boolean }) {
   const { left, right, bottom, top } = WINDOW
   const width = right - left
   const height = top - bottom
@@ -122,10 +122,10 @@ function Window({ isEvening }: { isEvening: boolean }) {
   )
 }
 
-function FloorPlant() {
+export function FloorPlant({ hasShadow = true }: { hasShadow?: boolean }) {
   return (
     <g>
-      <ellipse cx="20" cy="0" rx="270" ry="38" fill="#000" opacity="0.2" />
+      {hasShadow && <ellipse cx="20" cy="0" rx="270" ry="38" fill="#000" opacity="0.2" />}
       <g className={styles.sway}>
         {PLANT_LEAVES.map(([angle, size, tone]) => (
           <g key={angle} transform={`translate(0 -330) rotate(${angle}) scale(${size})`}>
@@ -151,10 +151,10 @@ function FloorPlant() {
   )
 }
 
-function Armchair({ color }: { color: string }) {
+export function Armchair({ color, hasShadow = true }: { color: string; hasShadow?: boolean }) {
   return (
     <g>
-      <ellipse cx="430" cy="0" rx="560" ry="52" fill="#000" opacity="0.22" />
+      {hasShadow && <ellipse cx="430" cy="0" rx="560" ry="52" fill="#000" opacity="0.22" />}
       <path d="M110-150L70 0M750-150l40 150" stroke="#5b371d" strokeWidth="40" strokeLinecap="round" />
       <path d="M90-420C60-820 120-980 430-980S800-820 770-420V-200H90Z" fill={color} />
       <path d="M430-980C740-980 800-820 770-420V-200H610C680-500 670-880 430-980Z" fill="#000" opacity="0.1" />
@@ -171,7 +171,7 @@ function Armchair({ color }: { color: string }) {
   )
 }
 
-function FloorLamp({ isEvening }: { isEvening: boolean }) {
+export function FloorLamp({ isEvening }: { isEvening: boolean }) {
   return (
     <g>
       <ellipse rx="190" ry="26" fill="#22201f" />
@@ -182,7 +182,7 @@ function FloorLamp({ isEvening }: { isEvening: boolean }) {
   )
 }
 
-function Cat() {
+export function Cat() {
   return (
     <g>
       <path
