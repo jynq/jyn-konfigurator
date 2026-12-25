@@ -1,7 +1,6 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 2;
   justify-content: end;
   gap: 0.5rem;
 }
@@ -11,7 +10,7 @@
   min-height: 2.75rem;
   padding: 0.375rem 1rem;
   border: 1px solid var(--color-accent);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   font-weight: 700;
   cursor: pointer;
 }

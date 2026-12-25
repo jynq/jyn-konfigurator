@@ -1,18 +1,22 @@
 :root {
   color-scheme: light dark;
 
-  --color-background: light-dark(#f3f5f4, #101613);
-  --color-surface: light-dark(#ffffff, #18211d);
-  --color-text: light-dark(#17211d, #eef3f0);
-  --color-text-muted: light-dark(#53605a, #a3b1aa);
-  --color-border: light-dark(#d9dfdc, #2c3933);
-  --color-accent: light-dark(#1f6b4f, #7cc9a5);
-  --color-accent-strong: light-dark(#175540, #9adbbb);
-  --color-on-accent: light-dark(#ffffff, #101613);
-  --color-accent-soft: light-dark(#e6f1ec, #1f3329);
-  --color-control: light-dark(#7f8c86, #6d7d75);
+  --color-background: light-dark(#f4ecdf, #17141f);
+  --color-surface: light-dark(#fffaf2, #211d2b);
+  --color-text: light-dark(#26221c, #f7efe2);
+  --color-text-muted: light-dark(#6b6155, #b9afc4);
+  --color-border: light-dark(#e6dac8, #443c5a);
+  --color-accent: light-dark(#b93f25, #f6b65a);
+  --color-accent-strong: light-dark(#98301a, #ffcb80);
+  --color-on-accent: light-dark(#ffffff, #211d2b);
+  --color-accent-soft: light-dark(#f8e3d8, #3b3147);
+  --color-control: light-dark(#8f8373, #85799c);
 
-  --radius-small: 8px;
+  --shadow-small: 0 4px 14px rgb(0 0 0 / 0.22);
+  --shadow-large: 0 14px 44px rgb(0 0 0 / 0.3);
+
+  --radius-small: 0.875rem;
+  --radius-pill: 999px;
   --header-height: 4.25rem;
 
   &:has(> head > meta[name='color-scheme'][content='dark']) {

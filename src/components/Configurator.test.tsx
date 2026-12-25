@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { messages } from '../i18n/index.ts'
-import { createShelfScene } from '../scene/createShelfScene.ts'
+import { createShelfScene, type PlaceHandle } from '../scene/createShelfScene.ts'
 import { downloadShelfPdf } from '../pdf/createShelfPdf.tsx'
 
 vi.mock('../scene/createShelfScene.ts', () => ({ createShelfScene: vi.fn() }))
@@ -12,11 +12,16 @@ vi.mock('../pdf/createShelfPdf.tsx', () => ({ downloadShelfPdf: vi.fn() }))
 const { header, form, materials, notices, drawing, room, share, pdf } = messages.en
 const grossPrice = () => screen.getByTestId('gross-price').textContent
 const numberField = (label: string) => screen.getByRole('spinbutton', { name: form.inCentimeters(label) })
+const openSection = (name: keyof typeof form.sections) =>
+  fireEvent.click(screen.getByRole('tab', { name: form.sections[name] }))
+const openView = (name: 'model' | 'front' | 'side') =>
+  fireEvent.click(screen.getByRole('radio', { name: drawing[name] }))
 const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
 
 describe('Configurator', () => {
   it('shows the default shelf and its price', () => {
     render(<App language="en" />)
+    openView('front')
     expect(grossPrice()).toMatch(/1,931\.75/)
     expect(boardsOf('shelf')).toHaveLength(12)
   })
@@ -58,6 +63,7 @@ describe('Configurator', () => {
 
   it('resizes the shelf by dragging the drawing', () => {
     render(<App language="en" />)
+    openView('front')
     const handle = document.querySelector('[data-handle="horizontal"]')!
     fireEvent.pointerDown(handle, { button: 0, clientX: 500, clientY: 300 })
     fireEvent.pointerMove(handle, { clientX: 474, clientY: 300 })
@@ -75,16 +81,20 @@ describe('Configurator', () => {
 
   it('explains an added column', () => {
     render(<App language="en" />)
-    const width = screen.getByRole('slider', { name: form.width })
-    fireEvent.change(width, { target: { value: '60' } })
+    openView('front')
+    const widthSlider = () => screen.getByRole('slider', { name: form.width })
+    fireEvent.change(widthSlider(), { target: { value: '60' } })
+    openSection('layout')
     fireEvent.click(screen.getByRole('button', { name: form.decrease(form.columns) }))
-    fireEvent.change(width, { target: { value: '90' } })
+    openSection('size')
+    fireEvent.change(widthSlider(), { target: { value: '90' } })
     expect(screen.getByText(notices['columns-added-for-span'])).toBeInTheDocument()
     expect(boardsOf('divider')).toHaveLength(1)
 
-    fireEvent.change(width, { target: { value: '91' } })
+    fireEvent.change(widthSlider(), { target: { value: '91' } })
     expect(screen.getByText(notices['columns-added-for-span'])).toBeInTheDocument()
 
+    openSection('material')
     fireEvent.click(screen.getByRole('radio', { name: materials['white-board'] }))
     expect(screen.queryByText(notices['columns-added-for-span'])).not.toBeInTheDocument()
   })
@@ -92,8 +102,11 @@ describe('Configurator', () => {
   it('opens the shelf saved in the link', () => {
     window.history.replaceState(null, '', '/?v=1&w=100&h=90&d=30&t=18&c=2&s=1&m=white-board&b=0')
     render(<App language="en" />)
+    openView('front')
     expect(screen.getByRole('slider', { name: form.width })).toHaveValue('100')
+    openSection('material')
     expect(screen.getByRole('radio', { name: materials['white-board'] })).toBeChecked()
+    openSection('layout')
     expect(screen.getByRole('checkbox', { name: form.back })).not.toBeChecked()
     expect(boardsOf('shelf')).toHaveLength(2)
   })
@@ -148,6 +161,7 @@ describe('Configurator', () => {
   it('changes the material and the view', async () => {
     const user = userEvent.setup()
     render(<App language="en" />)
+    openSection('material')
     const before = grossPrice()
     await user.click(screen.getByRole('radio', { name: materials['solid-oak'] }))
     expect(grossPrice()).not.toBe(before)
@@ -160,7 +174,6 @@ describe('Configurator', () => {
     const update = vi.fn()
     vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
     render(<App language="en" />)
-    await user.click(screen.getByRole('radio', { name: drawing.model }))
     await user.click(await screen.findByRole('button', { name: drawing.takeApart }))
     expect(update).toHaveBeenLastCalledWith(
       expect.objectContaining({ config: expect.objectContaining({ widthCm: 180 }), isApart: true }),
@@ -178,10 +191,11 @@ describe('Configurator', () => {
     const update = vi.fn()
     vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
     render(<App language="en" />)
-    expect(screen.queryByRole('radio', { name: room.wallColors.rose })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('radio', { name: drawing.model }))
+    openSection('room')
     await user.click(screen.getByRole('radio', { name: room.wallColors.rose }))
     await waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ wallColor: 'rose' })))
+    await user.click(screen.getByRole('checkbox', { name: room.belongings }))
+    expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ hasBelongings: false }))
     await waitFor(() => expect(window.location.search).toContain('r=rose'))
   })
 
@@ -190,21 +204,44 @@ describe('Configurator', () => {
     const update = vi.fn()
     vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
     render(<App language="en" />)
-    await user.click(screen.getByRole('radio', { name: drawing.model }))
     await waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ isEvening: false })))
     await user.click(screen.getByRole('button', { name: header.switchToDark }))
     expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ isEvening: true }))
   })
 
   it('returns to the front drawing when 3D is not available', async () => {
-    const user = userEvent.setup()
     vi.mocked(createShelfScene).mockImplementation(() => {
       throw new Error('no WebGL')
     })
     render(<App language="en" />)
-    await user.click(screen.getByRole('radio', { name: drawing.model }))
     expect(await screen.findByText(drawing.modelFailed)).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: drawing.front })).toBeChecked()
     expect(boardsOf('shelf')).toHaveLength(12)
+  })
+
+  it('resizes the shelf by dragging a label in the room', async () => {
+    let placeHandle: PlaceHandle | undefined
+    vi.mocked(createShelfScene).mockImplementation((_canvas, _frame, _state, place) => {
+      placeHandle = place
+      return { update: vi.fn(), destroy: vi.fn() }
+    })
+    render(<App language="en" />)
+    await waitFor(() => expect(placeHandle).toBeDefined())
+    placeHandle?.('widthCm', { left: 300, top: 200, centimetersPerPixel: 0.5, isVisible: true })
+    const pill = document.querySelector('[data-pill="horizontal"]')!
+    fireEvent.pointerDown(pill, { button: 0, clientX: 500, clientY: 300 })
+    fireEvent.pointerMove(pill, { clientX: 440, clientY: 300 })
+    expect(screen.getByRole('slider', { name: form.width })).toHaveValue('150')
+  })
+
+  it('moves between the settings with the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    await user.click(screen.getByRole('tab', { name: form.sections.size }))
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: form.sections.room })).toHaveFocus()
+    expect(screen.getByRole('tabpanel', { name: form.sections.room })).toBeInTheDocument()
+    await user.keyboard('{Home}')
+    expect(screen.getByRole('tab', { name: form.sections.size })).toHaveAttribute('aria-selected', 'true')
   })
 })

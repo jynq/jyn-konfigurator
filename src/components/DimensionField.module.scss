@@ -1,6 +1,6 @@
 .field {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 5.75rem auto minmax(0, 1fr);
   align-items: center;
   column-gap: 1rem;
 
@@ -35,10 +35,9 @@
 }
 
 .slider {
-  --track-size: 0.375rem;
-  --thumb-size: 1.375rem;
+  --track-size: 0.625rem;
+  --thumb-size: 1.75rem;
 
-  grid-column: 1 / -1;
   width: 100%;
   height: 2.5rem;
   margin: 0;
@@ -61,10 +60,10 @@
     width: var(--thumb-size);
     height: var(--thumb-size);
     margin-top: calc((var(--track-size) - var(--thumb-size)) / 2);
-    border: 3px solid var(--color-surface);
+    border: 5px solid var(--color-accent);
     border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
     appearance: none;
   }
 
@@ -84,9 +83,19 @@
     box-sizing: border-box;
     width: var(--thumb-size);
     height: var(--thumb-size);
-    border: 3px solid var(--color-surface);
+    border: 5px solid var(--color-accent);
     border-radius: 50%;
-    background: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-small);
+  }
+}
+
+@container dock (min-width: 38rem) {
+  .field {
+    grid-template-columns: 1fr auto;
+  }
+
+  .slider {
+    grid-column: 1 / -1;
   }
 }

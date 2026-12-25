@@ -21,7 +21,7 @@ import { ROOM_PALETTES, type WallColor } from '../shelf/walls.ts'
 import { createRoomArt, readDrawingBox, type DrawingName } from './roomArt.ts'
 import { buildSunPatch, drawFloor, drawRug } from './roomSurfaces.ts'
 
-export type RoomLook = { wallColor: WallColor; isEvening: boolean }
+export type RoomLook = { wallColor: WallColor; isEvening: boolean; hasBelongings: boolean }
 export type ShelfSize = { width: number; height: number; depth: number; spread: number }
 
 const ROOM_SIZE = 48
@@ -122,6 +122,8 @@ export function createRoom(scene: Scene, sun: DirectionalLight, shadowMapSize: n
   bulb.shadow.radius = 5
   scene.add(bulb)
 
+  let hasCat = true
+
   const faceViewer = (object: Object3D, viewer: Vector3) => {
     object.rotation.y = Math.atan2(viewer.x - object.position.x, viewer.z - object.position.z) * 0.8
   }
@@ -134,11 +136,12 @@ export function createRoom(scene: Scene, sun: DirectionalLight, shadowMapSize: n
       lamp.position.set(reach + 1.52, 0, 0.3)
       bulb.position.set(lamp.position.x - 0.05, LAMP_HEIGHT, 0.5)
       for (const cutout of [plant, armchair, lamp]) faceViewer(cutout, viewer)
-      cat.visible = spread < CAT_VISIBLE_UNTIL
+      cat.visible = hasCat && spread < CAT_VISIBLE_UNTIL
       cat.position.set(-width * 0.33, height, depth + 0.012)
       cat.scale.setScalar(Math.max(0.001, 1 - spread / CAT_VISIBLE_UNTIL))
     },
-    setLook({ wallColor, isEvening }: RoomLook) {
+    setLook({ wallColor, isEvening, hasBelongings }: RoomLook) {
+      hasCat = hasBelongings
       const palette = ROOM_PALETTES[wallColor]
       wall.material.color.set(palette.wall).multiplyScalar(WALL_BRIGHTNESS)
       skirting.material.color.set(palette.wall).lerp(new Color('#ffffff'), 0.65)

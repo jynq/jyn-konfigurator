@@ -8,7 +8,7 @@ type ChoiceGroupProps<Value> = {
   choices: Choice<Value>[]
   selected: Value
   onChange: (value: Value) => void
-  layout?: 'row' | 'grid'
+  layout: 'swatches' | 'segmented'
   isLabelHidden?: boolean
 }
 
@@ -17,7 +17,7 @@ export function ChoiceGroup<Value extends string | number>({
   choices,
   selected,
   onChange,
-  layout = 'row',
+  layout,
   isLabelHidden = false,
 }: ChoiceGroupProps<Value>) {
   const groupName = useId()
