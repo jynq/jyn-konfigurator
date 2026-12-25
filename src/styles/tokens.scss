@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light dark;
+
+  --color-background: light-dark(#f3f5f4, #101613);
+  --color-surface: light-dark(#ffffff, #18211d);
+  --color-text: light-dark(#17211d, #eef3f0);
+  --color-text-muted: light-dark(#53605a, #a3b1aa);
+  --color-border: light-dark(#d9dfdc, #2c3933);
+  --color-accent: light-dark(#1f6b4f, #7cc9a5);
+
+  --radius-small: 8px;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+}
