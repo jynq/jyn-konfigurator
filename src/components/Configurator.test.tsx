@@ -1,0 +1,79 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { App } from '../App.tsx'
+import { messages } from '../i18n/index.ts'
+
+const { form, materials, notices, drawing } = messages.en
+const grossPrice = () => screen.getByTestId('gross-price').textContent
+const numberField = (label: string) => screen.getByRole('spinbutton', { name: form.inCentimeters(label) })
+const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
+
+describe('Configurator', () => {
+  it('shows the default shelf and its price', () => {
+    render(<App language="en" />)
+    expect(grossPrice()).toMatch(/1,931\.75/)
+    expect(boardsOf('shelf')).toHaveLength(12)
+  })
+
+  it('formats the price for Polish', () => {
+    render(<App language="pl" />)
+    expect(grossPrice()).toMatch(/1\s?931,75\szł/)
+  })
+
+  it('updates the drawing and the price when the slider moves', () => {
+    render(<App language="en" />)
+    const before = grossPrice()
+    fireEvent.change(screen.getByRole('slider', { name: form.width }), { target: { value: '100' } })
+    expect(grossPrice()).not.toBe(before)
+    expect(screen.getByRole('img', { name: /Width 100 cm/ })).toBeInTheDocument()
+  })
+
+  it('lets a size be typed without jumping to the limit', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    const field = numberField(form.width)
+    await user.clear(field)
+    await user.type(field, '12')
+    expect(field).toHaveValue(12)
+    await user.type(field, '0')
+    expect(screen.getByRole('slider', { name: form.width })).toHaveValue('120')
+  })
+
+  it('corrects a typed size outside the range', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    const field = numberField(form.height)
+    await user.clear(field)
+    await user.type(field, '900')
+    await user.tab()
+    expect(field).toHaveValue(240)
+    expect(screen.getByText(notices['value-out-of-range'])).toBeInTheDocument()
+  })
+
+  it('explains an added column', () => {
+    render(<App language="en" />)
+    const width = screen.getByRole('slider', { name: form.width })
+    fireEvent.change(width, { target: { value: '60' } })
+    fireEvent.click(screen.getByRole('button', { name: form.decrease(form.columns) }))
+    fireEvent.change(width, { target: { value: '90' } })
+    expect(screen.getByText(notices['columns-added-for-span'])).toBeInTheDocument()
+    expect(boardsOf('divider')).toHaveLength(1)
+
+    fireEvent.change(width, { target: { value: '91' } })
+    expect(screen.getByText(notices['columns-added-for-span'])).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('radio', { name: materials['white-board'] }))
+    expect(screen.queryByText(notices['columns-added-for-span'])).not.toBeInTheDocument()
+  })
+
+  it('changes the material and the view', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    const before = grossPrice()
+    await user.click(screen.getByRole('radio', { name: materials['solid-oak'] }))
+    expect(grossPrice()).not.toBe(before)
+    await user.click(screen.getByRole('radio', { name: drawing.side }))
+    expect(boardsOf('side')).toHaveLength(1)
+  })
+})
