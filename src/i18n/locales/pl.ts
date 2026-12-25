@@ -12,6 +12,10 @@ export const pl = {
   intro: {
     title: 'Zaprojektuj regał na wymiar',
   },
+  units: {
+    centimeters: 'cm',
+    millimeters: 'mm',
+  },
   form: {
     title: 'Ustawienia regału',
     width: 'Szerokość',
@@ -22,6 +26,8 @@ export const pl = {
     columns: 'Kolumny',
     shelves: 'Półki w kolumnie',
     back: 'Plecy z płyty HDF',
+    yes: 'tak',
+    no: 'nie',
     decrease: (label: string) => `${label}: mniej`,
     increase: (label: string) => `${label}: więcej`,
     inCentimeters: (label: string) => `${label} w centymetrach`,
@@ -48,7 +54,7 @@ export const pl = {
   },
   price: {
     title: 'Cena brutto',
-    breakdown: 'Z czego się składa',
+    breakdown: 'Szczegóły',
     board: 'Płyta z zapasem na odpad',
     edges: 'Oklejanie krawędzi',
     assembly: 'Cięcie i montaż',
@@ -63,6 +69,14 @@ export const pl = {
     copy: 'Kopiuj link',
     copied: 'Skopiowano',
     failed: 'Nie udało się skopiować. Link do tego regału jest w pasku adresu.',
+  },
+  pdf: {
+    label: 'PDF',
+    download: 'Pobierz PDF',
+    preparing: 'Przygotowujemy PDF…',
+    failed: 'Nie udało się przygotować PDF. Spróbuj ponownie.',
+    openShelf: 'Otwórz ten regał w konfiguratorze',
+    fileName: 'regal',
   },
 }
 

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { Shelf } from '../hooks/useShelf.ts'
 import { useTranslation } from '../i18n/context.ts'
-import { calculatePrice } from '../shelf/price.ts'
 import { needsWallMount } from '../shelf/rules.ts'
 import { ChoiceGroup } from './ChoiceGroup.tsx'
 import { PriceSummary } from './PriceSummary.tsx'
@@ -45,7 +44,7 @@ export function Configurator({ config, adjustments, search, changeShelf }: Shelf
           <ShelfForm config={config} changeShelf={changeShelf} />
         </div>
         <div className={styles.price}>
-          <PriceSummary price={calculatePrice(config)} search={search} />
+          <PriceSummary config={config} search={search} />
         </div>
       </div>
     </main>
