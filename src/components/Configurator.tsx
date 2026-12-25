@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useShelf } from '../hooks/useShelf.ts'
+import type { Shelf } from '../hooks/useShelf.ts'
 import { useTranslation } from '../i18n/context.ts'
 import { calculatePrice } from '../shelf/price.ts'
 import { needsWallMount } from '../shelf/rules.ts'
@@ -11,9 +11,8 @@ import styles from './Configurator.module.scss'
 
 const VIEWS: DrawingView[] = ['front', 'side']
 
-export function Configurator() {
+export function Configurator({ config, adjustments, search, changeShelf }: Shelf) {
   const { text } = useTranslation()
-  const { config, adjustments, changeShelf } = useShelf()
   const [view, setView] = useState<DrawingView>('front')
   const notices = [...adjustments, ...(needsWallMount(config) ? (['wall-mount'] as const) : [])]
 
@@ -46,7 +45,7 @@ export function Configurator() {
           <ShelfForm config={config} changeShelf={changeShelf} />
         </div>
         <div className={styles.price}>
-          <PriceSummary price={calculatePrice(config)} />
+          <PriceSummary price={calculatePrice(config)} search={search} />
         </div>
       </div>
     </main>

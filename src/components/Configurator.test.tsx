@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { messages } from '../i18n/index.ts'
 
-const { form, materials, notices, drawing } = messages.en
+const { form, materials, notices, drawing, share } = messages.en
 const grossPrice = () => screen.getByTestId('gross-price').textContent
 const numberField = (label: string) => screen.getByRole('spinbutton', { name: form.inCentimeters(label) })
 const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
@@ -65,6 +65,41 @@ describe('Configurator', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: materials['white-board'] }))
     expect(screen.queryByText(notices['columns-added-for-span'])).not.toBeInTheDocument()
+  })
+
+  it('opens the shelf saved in the link', () => {
+    window.history.replaceState(null, '', '/?v=1&w=100&h=90&d=30&t=18&c=2&s=1&m=white-board&b=0')
+    render(<App language="en" />)
+    expect(screen.getByRole('slider', { name: form.width })).toHaveValue('100')
+    expect(screen.getByRole('radio', { name: materials['white-board'] })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: form.back })).not.toBeChecked()
+    expect(boardsOf('shelf')).toHaveLength(2)
+  })
+
+  it('leaves a clean address until something changes, then saves the shelf in it', async () => {
+    render(<App language="en" />)
+    expect(window.location.search).toBe('')
+    fireEvent.change(screen.getByRole('slider', { name: form.width }), { target: { value: '150' } })
+    await waitFor(() => expect(window.location.search).toContain('w=150'))
+    expect(screen.getByRole('link', { name: 'PL' }).getAttribute('href')).toContain('w=150')
+  })
+
+  it('copies the link to the current shelf', async () => {
+    const user = userEvent.setup()
+    render(<App language="en" />)
+    fireEvent.change(screen.getByRole('slider', { name: form.height }), { target: { value: '110' } })
+    await user.click(screen.getByRole('button', { name: share.copy }))
+    expect(await navigator.clipboard.readText()).toContain('h=110')
+    expect(await screen.findByRole('button', { name: share.copied })).toBeInTheDocument()
+  })
+
+  it('points to the address bar when copying is blocked', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
+    render(<App language="en" />)
+    await user.click(screen.getByRole('button', { name: share.copy }))
+    expect(await screen.findByText(share.failed)).toBeInTheDocument()
+    expect(window.location.search).toContain('w=180')
   })
 
   it('changes the material and the view', async () => {

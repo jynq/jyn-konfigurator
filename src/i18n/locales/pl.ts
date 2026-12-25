@@ -59,6 +59,11 @@ export const pl = {
     vat: 'VAT 23%',
     demo: 'Ceny są przykładowe. To demo, a nie oferta.',
   },
+  share: {
+    copy: 'Kopiuj link',
+    copied: 'Skopiowano',
+    failed: 'Nie udało się skopiować. Link do tego regału jest w pasku adresu.',
+  },
 }
 
 export type Messages = typeof pl
