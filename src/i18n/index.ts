@@ -5,9 +5,9 @@ export const messages = { pl, en } satisfies Record<string, Messages>
 
 export type Language = keyof typeof messages
 
-export const LANGUAGES: { code: Language; label: string; path: string }[] = [
-  { code: 'pl', label: 'PL', path: '' },
-  { code: 'en', label: 'EN', path: 'en/' },
+export const LANGUAGES: { code: Language; label: string; path: string; locale: string }[] = [
+  { code: 'pl', label: 'PL', path: '', locale: 'pl-PL' },
+  { code: 'en', label: 'EN', path: 'en/', locale: 'en-GB' },
 ]
 
 export const DEFAULT_LANGUAGE: Language = 'pl'
