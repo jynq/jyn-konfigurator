@@ -12,6 +12,7 @@ import {
   RepeatWrapping,
   Scene,
   SRGBColorSpace,
+  Vector3,
   WebGLRenderer,
   type BufferGeometry,
 } from 'three'
@@ -27,6 +28,9 @@ import { advanceSpring, isSettled, settledAt } from './spring.ts'
 import { drawPlywoodEdge, drawWood } from './woodTexture.ts'
 
 export type ShelfSceneState = RoomLook & { config: ShelfConfig; isApart: boolean }
+export type HandleName = 'widthCm' | 'heightCm'
+export type HandlePlace = { left: number; top: number; centimetersPerPixel: number; isVisible: boolean }
+export type PlaceHandle = (name: HandleName, place: HandlePlace) => void
 export type ShelfScene = { update: (state: ShelfSceneState) => void; destroy: () => void }
 
 type BoardMaterials = { face: MeshStandardMaterial; edge: MeshStandardMaterial }
@@ -48,6 +52,7 @@ const VIEW_HALF_WIDTH = 1.5
 const VIEW_MIN_TOP = 2.47
 const VIEW_BELOW_FLOOR = 0.13
 const SPACE_FOR_CAT = 0.4
+const HANDLES_VISIBLE_UNTIL = 0.05
 
 const hasTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -65,7 +70,12 @@ function clearGroup(group: Group) {
   group.clear()
 }
 
-export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfSceneState): ShelfScene {
+export function createShelfScene(
+  canvas: HTMLCanvasElement,
+  frameElement: HTMLElement,
+  initialState: ShelfSceneState,
+  placeHandle: PlaceHandle,
+): ShelfScene {
   const shadowMapSize = hasTouchScreen() ? TOUCH_SHADOW_MAP_SIZE : SHADOW_MAP_SIZE
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio))
@@ -170,7 +180,7 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
   }
 
   const drawBelongings = (config: ShelfConfig, spread: number) => {
-    belongings.visible = spread < BELONGINGS_VISIBLE_UNTIL
+    belongings.visible = state.hasBelongings && spread < BELONGINGS_VISIBLE_UNTIL
     if (!belongings.visible) return
     const depth = state.config.depthCm * 10
     const existing = new Map(belongings.children.map((child) => [child.name, child as Mesh]))
@@ -207,6 +217,22 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     camera.position.copy(controls.target).addScaledVector(direction, distance)
   }
 
+  const placeHandles = ({ width, height, depth, spread }: ShelfSize) => {
+    const toScreen = (x: number, y: number) => {
+      const point = new Vector3(x, y, shelf.position.z + depth / 2).project(camera)
+      return { left: ((point.x + 1) / 2) * canvas.clientWidth, top: ((1 - point.y) / 2) * canvas.clientHeight }
+    }
+    const place = (name: HandleName, x: number, y: number, originY: number, centimeters: number) => {
+      const { left, top } = toScreen(x, y)
+      const origin = toScreen(0, originY)
+      const pixels = Math.max(1, Math.hypot(left - origin.left, top - origin.top))
+      const isVisible = spread < HANDLES_VISIBLE_UNTIL
+      placeHandle(name, { left, top, centimetersPerPixel: centimeters / pixels, isVisible })
+    }
+    place('widthCm', width / 2, height / 2, height / 2, width * 100)
+    place('heightCm', 0, height, 0, height * 100)
+  }
+
   const draw = (time: number) => {
     frame = 0
     const elapsedSeconds = Math.min(MAX_ELAPSED_SECONDS, (time - (previousTime ?? time - FIRST_FRAME_MS)) / 1000)
@@ -227,6 +253,7 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     const isTurning = controls.update()
     room.arrange(size, camera.position)
     renderer.render(scene, camera)
+    placeHandles(size)
     if (isTurning || springs.some((spring, position) => !isSettled(spring, targets[position]))) {
       previousTime = time
       requestDraw()
@@ -242,8 +269,19 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
     const { clientWidth, clientHeight } = canvas
     if (clientWidth === 0 || clientHeight === 0) return
     renderer.setSize(clientWidth, clientHeight, false)
-    camera.aspect = clientWidth / clientHeight
-    camera.updateProjectionMatrix()
+    const canvasBox = canvas.getBoundingClientRect()
+    const frameBox = frameElement.getBoundingClientRect()
+    const frameWidth = Math.max(1, frameBox.width)
+    const frameHeight = Math.max(1, frameBox.height)
+    camera.aspect = frameWidth / frameHeight
+    camera.setViewOffset(
+      frameWidth,
+      frameHeight,
+      canvasBox.left - frameBox.left,
+      canvasBox.top - frameBox.top,
+      clientWidth,
+      clientHeight,
+    )
     requestDraw()
   }
 
@@ -256,12 +294,18 @@ export function createShelfScene(canvas: HTMLCanvasElement, initialState: ShelfS
 
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(canvas)
+  resizeObserver.observe(frameElement)
   controls.addEventListener('change', requestDraw)
   canvas.addEventListener('webglcontextrestored', requestDraw)
 
   return {
     update(nextState) {
-      if (nextState.wallColor !== state.wallColor || nextState.isEvening !== state.isEvening) showLook(nextState)
+      if (
+        nextState.wallColor !== state.wallColor ||
+        nextState.isEvening !== state.isEvening ||
+        nextState.hasBelongings !== state.hasBelongings
+      )
+        showLook(nextState)
       state = nextState
       requestDraw()
     },
