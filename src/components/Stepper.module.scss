@@ -1,0 +1,40 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  > span {
+    margin-right: auto;
+    font-weight: 500;
+  }
+
+  output {
+    min-width: 2.25rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-small);
+    background: transparent;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-accent-soft);
+    }
+
+    &[aria-disabled='true'] {
+      border-color: var(--color-border);
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+}
