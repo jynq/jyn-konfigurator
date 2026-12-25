@@ -6,7 +6,7 @@ import { messages } from '../i18n/index.ts'
 import { createShelfScene, type PlaceHandle } from '../scene/createShelfScene.ts'
 import { downloadShelfPdf } from '../pdf/createShelfPdf.tsx'
 
-vi.mock('../scene/createShelfScene.ts', () => ({ createShelfScene: vi.fn() }))
+vi.mock('../scene/createShelfScene.ts', () => ({ createShelfScene: vi.fn(), MAX_TURN_DEGREES: 40 }))
 vi.mock('../pdf/createShelfPdf.tsx', () => ({ downloadShelfPdf: vi.fn() }))
 
 const { header, form, materials, notices, drawing, room, share, pdf } = messages.en
@@ -16,6 +16,7 @@ const openSection = (name: keyof typeof form.sections) =>
   fireEvent.click(screen.getByRole('tab', { name: form.sections[name] }))
 const openView = (name: 'model' | 'front' | 'side') =>
   fireEvent.click(screen.getByRole('radio', { name: drawing[name] }))
+const scene = { update: vi.fn(), destroy: vi.fn(), readTurn: vi.fn(() => 15), turnTo: vi.fn() }
 const boardsOf = (kind: string) => document.querySelectorAll(`[data-part="${kind}"]`)
 
 describe('Configurator', () => {
@@ -172,7 +173,7 @@ describe('Configurator', () => {
   it('shows the 3D shelf and takes it apart', async () => {
     const user = userEvent.setup()
     const update = vi.fn()
-    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    vi.mocked(createShelfScene).mockReturnValue({ ...scene, update })
     render(<App language="en" />)
     await user.click(await screen.findByRole('button', { name: drawing.takeApart }))
     expect(update).toHaveBeenLastCalledWith(
@@ -189,7 +190,7 @@ describe('Configurator', () => {
   it('paints the wall and keeps the color in the link', async () => {
     const user = userEvent.setup()
     const update = vi.fn()
-    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    vi.mocked(createShelfScene).mockReturnValue({ ...scene, update })
     render(<App language="en" />)
     openSection('room')
     await user.click(screen.getByRole('radio', { name: room.wallColors.rose }))
@@ -202,7 +203,7 @@ describe('Configurator', () => {
   it('turns the lamp on in the dark theme', async () => {
     const user = userEvent.setup()
     const update = vi.fn()
-    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    vi.mocked(createShelfScene).mockReturnValue({ ...scene, update })
     render(<App language="en" />)
     await waitFor(() => expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ isEvening: false })))
     await user.click(screen.getByRole('button', { name: header.switchToDark }))
@@ -223,7 +224,7 @@ describe('Configurator', () => {
     let placeHandle: PlaceHandle | undefined
     vi.mocked(createShelfScene).mockImplementation((_canvas, _frame, _state, place) => {
       placeHandle = place
-      return { update: vi.fn(), destroy: vi.fn() }
+      return { ...scene }
     })
     render(<App language="en" />)
     await waitFor(() => expect(placeHandle).toBeDefined())
@@ -232,6 +233,17 @@ describe('Configurator', () => {
     fireEvent.pointerDown(pill, { button: 0, clientX: 500, clientY: 300 })
     fireEvent.pointerMove(pill, { clientX: 440, clientY: 300 })
     expect(screen.getByRole('slider', { name: form.width })).toHaveValue('150')
+  })
+
+  it('turns the shelf with the keyboard', async () => {
+    vi.mocked(createShelfScene).mockReturnValue(scene)
+    render(<App language="en" />)
+    const turn = await screen.findByRole('slider', { name: drawing.rotate })
+    fireEvent.focus(turn)
+    expect(turn).toHaveValue('15')
+    fireEvent.change(turn, { target: { value: '-20' } })
+    expect(scene.turnTo).toHaveBeenLastCalledWith(-20)
+    expect(screen.queryByText(drawing.rotateHint)).not.toBeInTheDocument()
   })
 
   it('moves between the settings with the keyboard', async () => {
