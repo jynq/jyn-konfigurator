@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n/context.ts'
-import styles from './CopyLinkButton.module.scss'
+import styles from './ShareActions.module.scss'
 
 const FEEDBACK_MS = 2500
 
@@ -29,7 +29,7 @@ export function CopyLinkButton({ search }: { search: string }) {
 
   return (
     <>
-      <button type="button" className={styles.button} onClick={copyLink}>
+      <button type="button" className={styles.primary} onClick={copyLink}>
         {status === 'copied' ? text.share.copied : text.share.copy}
       </button>
       <span role="status" className={status === 'failed' ? styles.failure : 'visually-hidden'}>

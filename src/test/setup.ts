@@ -12,6 +12,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.clearAllMocks()
   localStorage.clear()
   document.querySelector('meta[name="color-scheme"]')?.remove()
   window.history.replaceState(null, '', '/')

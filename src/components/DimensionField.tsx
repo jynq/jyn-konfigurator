@@ -46,7 +46,7 @@ export function DimensionField({ label, value, range, onChange }: DimensionField
           onBlur={commitDraft}
           onKeyDown={handleKeyDown}
         />
-        <span aria-hidden>cm</span>
+        <span aria-hidden>{text.units.centimeters}</span>
       </span>
       <input
         id={sliderId}
@@ -55,7 +55,7 @@ export function DimensionField({ label, value, range, onChange }: DimensionField
         min={range.min}
         max={range.max}
         value={value}
-        aria-valuetext={`${value} cm`}
+        aria-valuetext={`${value} ${text.units.centimeters}`}
         style={{ '--slider-progress': `${progress}%` } as CSSProperties}
         onChange={(event) => onChange(Number(event.target.value))}
       />
