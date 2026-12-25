@@ -54,6 +54,23 @@ describe('Configurator', () => {
     expect(screen.getByText(notices['value-out-of-range'])).toBeInTheDocument()
   })
 
+  it('resizes the shelf by dragging the drawing', () => {
+    render(<App language="en" />)
+    const handle = document.querySelector('[data-handle="horizontal"]')!
+    fireEvent.pointerDown(handle, { button: 0, clientX: 500, clientY: 300 })
+    fireEvent.pointerMove(handle, { clientX: 474, clientY: 300 })
+    const width = screen.getByRole('slider', { name: form.width })
+    expect(Number((width as HTMLInputElement).value)).toBeLessThan(180)
+
+    fireEvent.pointerMove(handle, { clientX: -5000, clientY: 300 })
+    expect(width).toHaveValue('40')
+    expect(screen.queryByText(notices['value-out-of-range'])).not.toBeInTheDocument()
+
+    fireEvent.pointerUp(handle)
+    fireEvent.pointerMove(handle, { clientX: 900, clientY: 300 })
+    expect(width).toHaveValue('40')
+  })
+
   it('explains an added column', () => {
     render(<App language="en" />)
     const width = screen.getByRole('slider', { name: form.width })

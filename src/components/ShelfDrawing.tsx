@@ -1,9 +1,11 @@
 import { useId } from 'react'
+import type { ChangeShelf } from '../hooks/useShelf.ts'
 import { useTranslation } from '../i18n/context.ts'
 import { useFormat } from '../i18n/useFormat.ts'
 import { APPEARANCE } from '../shelf/appearance.ts'
-import type { ShelfConfig } from '../shelf/config.ts'
+import { DIMENSION_RANGES, type ShelfConfig } from '../shelf/config.ts'
 import { buildParts, type Part } from '../shelf/parts.ts'
+import { ResizeHandle } from './ResizeHandle.tsx'
 import styles from './ShelfDrawing.module.scss'
 
 export type DrawingView = 'front' | 'side'
@@ -15,6 +17,7 @@ type ShelfDrawingProps = {
   colors?: DrawingColors
   fontFamily?: string
   hasGrain?: boolean
+  changeShelf?: ChangeShelf
 }
 
 const SCREEN_COLORS: DrawingColors = {
@@ -23,14 +26,16 @@ const SCREEN_COLORS: DrawingColors = {
   floor: 'var(--color-control)',
 }
 
-const CANVAS_WIDTH = 760
+const CANVAS_WIDTH = 700
 const CANVAS_HEIGHT = 680
 const MARGIN = 84
 const DRAWING_WIDTH = CANVAS_WIDTH - 2 * MARGIN
 const DRAWING_HEIGHT = CANVAS_HEIGHT - 2 * MARGIN
-const SMALLEST_SCENE_MM = 1200
+const FITTED_SCENE_MM = 1200
+const FULL_SCENE_MM = 2400
 const DIMENSION_GAP = 30
 const FLOOR_OVERHANG = 60
+const SHADOW_HEIGHT = 34
 const TICK = 5
 const GRAIN_SIZE = 64
 const GRAIN_PATH = 'M0 9q16 4 32 0t32 0M0 23q16-5 32 0t32 0M0 38h64M0 52q16 5 32 0t32 0'
@@ -84,7 +89,14 @@ function VerticalDimension({ colors, from, to, at, label }: DimensionProps) {
 
 const isUpright = ({ kind }: Part) => kind === 'side' || kind === 'divider'
 
-export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily, hasGrain = true }: ShelfDrawingProps) {
+export function ShelfDrawing({
+  config,
+  view,
+  colors = SCREEN_COLORS,
+  fontFamily,
+  hasGrain = true,
+  changeShelf,
+}: ShelfDrawingProps) {
   const { text } = useTranslation()
   const { formatCentimeters } = useFormat()
   const patternId = useId()
@@ -99,15 +111,17 @@ export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily,
   const shelfHeight = config.heightCm * 10
   const shelfDepth = config.depthCm * 10
 
+  const sceneSize = changeShelf ? FULL_SCENE_MM : FITTED_SCENE_MM
   const scale = Math.min(
-    DRAWING_WIDTH / Math.max(shelfWidth, SMALLEST_SCENE_MM),
-    DRAWING_HEIGHT / Math.max(shelfHeight, SMALLEST_SCENE_MM),
+    DRAWING_WIDTH / Math.max(shelfWidth, sceneSize),
+    DRAWING_HEIGHT / Math.max(shelfHeight, sceneSize),
   )
   const viewWidth = (view === 'front' ? shelfWidth : shelfDepth) * scale
   const viewHeight = shelfHeight * scale
   const left = (CANVAS_WIDTH - viewWidth) / 2
   const floor = CANVAS_HEIGHT - MARGIN
   const top = floor - viewHeight
+  const horizontalDimension = view === 'front' ? 'widthCm' : 'depthCm'
   const firstColumn = parts.find(({ id }) => id === 'shelf-1-1')
 
   const description = text.drawing.description(
@@ -142,6 +156,10 @@ export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily,
               <path d={GRAIN_PATH} fill="none" stroke={appearance.grain} strokeWidth="1.5" />
             </pattern>
           ))}
+          <linearGradient id={`${patternId}-shadow`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity="0.32" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </linearGradient>
         </defs>
       )}
 
@@ -156,6 +174,21 @@ export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily,
           {config.hasBack && (
             <rect x={left} y={top} width={viewWidth} height={viewHeight} fill={appearance.back} stroke="none" />
           )}
+          {config.hasBack &&
+            hasGrain &&
+            boards
+              .filter(({ kind }) => kind === 'top' || kind === 'shelf')
+              .map((part) => (
+                <rect
+                  key={part.id}
+                  x={left + part.x * scale}
+                  y={top + (part.y + part.height) * scale}
+                  width={part.width * scale}
+                  height={SHADOW_HEIGHT}
+                  fill={`url(#${patternId}-shadow)`}
+                  stroke="none"
+                />
+              ))}
           {boards.map((part) => (
             <rect
               key={part.id}
@@ -210,6 +243,29 @@ export function ShelfDrawing({ config, view, colors = SCREEN_COLORS, fontFamily,
           label={formatCentimeters(firstColumn.width)}
           labelSide="after"
         />
+      )}
+      {changeShelf && (
+        <>
+          <ResizeHandle
+            key={horizontalDimension}
+            axis="horizontal"
+            x={left + viewWidth}
+            y={top + viewHeight / 2}
+            value={config[horizontalDimension]}
+            range={DIMENSION_RANGES[horizontalDimension]}
+            centimetersPerUnit={2 / (scale * 10)}
+            onResize={(value) => changeShelf({ [horizontalDimension]: value })}
+          />
+          <ResizeHandle
+            axis="vertical"
+            x={left + viewWidth / 2}
+            y={top}
+            value={config.heightCm}
+            range={DIMENSION_RANGES.heightCm}
+            centimetersPerUnit={1 / (scale * 10)}
+            onResize={(heightCm) => changeShelf({ heightCm })}
+          />
+        </>
       )}
     </svg>
   )
