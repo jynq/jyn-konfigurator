@@ -49,8 +49,12 @@ export const en: Messages = {
   },
   drawing: {
     view: 'View',
+    model: '3D',
     front: 'Front',
     side: 'Side',
+    takeApart: 'Take apart',
+    putTogether: 'Put together',
+    modelFailed: 'The 3D view could not be loaded, so you see the front drawing.',
     description: (view, width, height, depth, columns, shelves) =>
       `Shelf drawing, view: ${view}. Width ${width}, height ${height}, depth ${depth}. Columns: ${columns}, shelves per column: ${shelves}.`,
   },

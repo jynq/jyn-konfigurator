@@ -47,8 +47,12 @@ export const pl = {
   },
   drawing: {
     view: 'Widok',
+    model: '3D',
     front: 'Przód',
     side: 'Bok',
+    takeApart: 'Rozłóż na części',
+    putTogether: 'Złóż regał',
+    modelFailed: 'Nie udało się wczytać widoku 3D, więc widzisz rysunek z przodu.',
     description: (view: string, width: string, height: string, depth: string, columns: number, shelves: number) =>
       `Rysunek regału, widok: ${view}. Szerokość ${width}, wysokość ${height}, głębokość ${depth}. Kolumny: ${columns}, półki w kolumnie: ${shelves}.`,
   },

@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../App.tsx'
 import { messages } from '../i18n/index.ts'
+import { createShelfScene } from '../scene/createShelfScene.ts'
 import { downloadShelfPdf } from '../pdf/createShelfPdf.tsx'
 
+vi.mock('../scene/createShelfScene.ts', () => ({ createShelfScene: vi.fn() }))
 vi.mock('../pdf/createShelfPdf.tsx', () => ({ downloadShelfPdf: vi.fn() }))
 
 const { form, materials, notices, drawing, share, pdf } = messages.en
@@ -151,5 +153,31 @@ describe('Configurator', () => {
     expect(grossPrice()).not.toBe(before)
     await user.click(screen.getByRole('radio', { name: drawing.side }))
     expect(boardsOf('side')).toHaveLength(1)
+  })
+
+  it('shows the 3D shelf and takes it apart', async () => {
+    const user = userEvent.setup()
+    const update = vi.fn()
+    vi.mocked(createShelfScene).mockReturnValue({ update, destroy: vi.fn() })
+    render(<App language="en" />)
+    await user.click(screen.getByRole('radio', { name: drawing.model }))
+    await user.click(await screen.findByRole('button', { name: drawing.takeApart }))
+    expect(update).toHaveBeenLastCalledWith({ config: expect.objectContaining({ widthCm: 180 }), isApart: true })
+    expect(screen.getByRole('button', { name: drawing.putTogether })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('slider', { name: form.width }), { target: { value: '150' } })
+    expect(update).toHaveBeenLastCalledWith({ config: expect.objectContaining({ widthCm: 150 }), isApart: true })
+  })
+
+  it('returns to the front drawing when 3D is not available', async () => {
+    const user = userEvent.setup()
+    vi.mocked(createShelfScene).mockImplementation(() => {
+      throw new Error('no WebGL')
+    })
+    render(<App language="en" />)
+    await user.click(screen.getByRole('radio', { name: drawing.model }))
+    expect(await screen.findByText(drawing.modelFailed)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: drawing.front })).toBeChecked()
+    expect(boardsOf('shelf')).toHaveLength(12)
   })
 })
