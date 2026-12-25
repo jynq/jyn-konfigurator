@@ -26,6 +26,10 @@ export function PriceSummary({ config, search }: { config: ShelfConfig; search: 
           {`${text.price.title}: ${announcedPrice}`}
         </span>
       </div>
+      <div className={shareStyles.actions}>
+        <PdfButton config={config} search={search} />
+        <CopyLinkButton search={search} />
+      </div>
       <details>
         <summary>{text.price.breakdown}</summary>
         <dl>
@@ -37,10 +41,6 @@ export function PriceSummary({ config, search }: { config: ShelfConfig; search: 
           ))}
         </dl>
       </details>
-      <div className={shareStyles.actions}>
-        <PdfButton config={config} search={search} />
-        <CopyLinkButton search={search} />
-      </div>
       <p>{text.price.demo}</p>
     </section>
   )
