@@ -47,9 +47,14 @@
   user-select: none;
   touch-action: none;
 
-  > span {
-    color: var(--color-accent);
-    font-size: 1.25rem;
+  > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   &:hover,
@@ -57,8 +62,8 @@
     background: var(--color-accent);
     color: var(--color-on-accent);
 
-    > span {
-      color: inherit;
+    > svg {
+      stroke: currentcolor;
     }
   }
 }

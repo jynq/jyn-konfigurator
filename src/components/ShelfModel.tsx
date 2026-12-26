@@ -32,8 +32,8 @@ type SizePillProps = {
 }
 
 const HANDLES = [
-  { dimension: 'widthCm', axis: 'horizontal', arrow: '↔' },
-  { dimension: 'heightCm', axis: 'vertical', arrow: '↕' },
+  { dimension: 'widthCm', axis: 'horizontal', arrow: 'M7 8l-4 4l4 4M17 8l4 4l-4 4M3 12h18' },
+  { dimension: 'heightCm', axis: 'vertical', arrow: 'M8 7l4-4l4 4M8 17l4 4l4-4M12 3v18' },
 ] as const
 
 function SizePill({ axis, value, dimension, readCentimetersPerPixel, changeShelf, children }: SizePillProps) {
@@ -121,7 +121,9 @@ export function ShelfModel({ sceneState, changeShelf, description, onFailure, on
               readCentimetersPerPixel={() => scales.current[dimension]}
               changeShelf={changeShelf}
             >
-              <span>{arrow}</span>
+              <svg viewBox="0 0 24 24">
+                <path d={arrow} />
+              </svg>
               {formatCentimeters(sceneState.config[dimension] * 10)}
             </SizePill>
           </div>
