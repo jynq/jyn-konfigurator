@@ -27,6 +27,8 @@ export const en: Messages = {
       room: 'Room',
     },
     title: 'Shelf settings',
+    showSettings: 'Show settings',
+    hideSettings: 'Hide settings',
     width: 'Width',
     height: 'Height',
     depth: 'Depth',

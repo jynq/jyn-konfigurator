@@ -254,6 +254,14 @@ describe('Configurator', () => {
     expect(screen.queryByText(drawing.rotateHint)).not.toBeInTheDocument()
   })
 
+  it('hides the settings and shows them again with a tab', () => {
+    render(<App language="en" />)
+    fireEvent.click(screen.getByRole('button', { name: form.hideSettings }))
+    expect(screen.getByRole('button', { name: form.showSettings })).toHaveAttribute('aria-expanded', 'false')
+    openSection('material')
+    expect(screen.getByRole('button', { name: form.hideSettings })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('moves between the settings with the keyboard', async () => {
     const user = userEvent.setup()
     render(<App language="en" />)

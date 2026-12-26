@@ -25,6 +25,8 @@ export const pl = {
       room: 'Pokój',
     },
     title: 'Ustawienia regału',
+    showSettings: 'Pokaż ustawienia',
+    hideSettings: 'Schowaj ustawienia',
     width: 'Szerokość',
     height: 'Wysokość',
     depth: 'Głębokość',

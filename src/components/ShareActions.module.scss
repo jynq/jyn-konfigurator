@@ -42,5 +42,13 @@
 .failure {
   order: 1;
   flex-basis: 100%;
+  contain: inline-size;
   font-size: 0.875rem;
+}
+
+@media (max-width: 39.99rem) {
+  .primary,
+  .secondary {
+    padding-inline: 0.8125rem;
+  }
 }

@@ -42,3 +42,9 @@
     height: 2.25rem;
   }
 }
+
+@media (max-width: 39.99rem) {
+  .size {
+    gap: 0;
+  }
+}
