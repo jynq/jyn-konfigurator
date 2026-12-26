@@ -30,6 +30,10 @@
   }
 }
 
+.toggle {
+  display: none;
+}
+
 .panel {
   display: grid;
   align-content: center;
@@ -56,5 +60,66 @@
   .list button[aria-selected='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .tabs {
+    gap: 0.25rem;
+  }
+
+  .bar {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .list {
+    flex: 1;
+  }
+
+  .toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    cursor: pointer;
+
+    svg {
+      width: 1.5rem;
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .panel {
+    min-height: 8rem;
+
+    &[data-collapsed='true'] {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .bar {
+    gap: 0;
+  }
+
+  .toggle {
+    width: 2rem;
+  }
+
+  .list button {
+    padding-inline: 0.3125rem;
+    font-size: 0.875rem;
   }
 }

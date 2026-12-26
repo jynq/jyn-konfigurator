@@ -93,3 +93,26 @@
     }
   }
 }
+
+@media (max-width: 39.99rem) {
+  .pill {
+    min-height: 2.125rem;
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+
+    &::before {
+      position: absolute;
+      inset: -0.375rem;
+      content: '';
+    }
+
+    > svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .horizontal {
+    translate: -55% -50%;
+  }
+}

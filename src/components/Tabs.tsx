@@ -6,6 +6,9 @@ type TabsProps<Value> = {
   tabs: { value: Value; label: string }[]
   selected: Value
   onChange: (value: Value) => void
+  isCollapsed: boolean
+  onToggle: () => void
+  toggleLabel: string
   children: ReactNode
 }
 
@@ -16,7 +19,16 @@ const MOVES: Record<string, (position: number, count: number) => number> = {
   End: (_, count) => count - 1,
 }
 
-export function Tabs<Value extends string>({ label, tabs, selected, onChange, children }: TabsProps<Value>) {
+export function Tabs<Value extends string>({
+  label,
+  tabs,
+  selected,
+  onChange,
+  isCollapsed,
+  onToggle,
+  toggleLabel,
+  children,
+}: TabsProps<Value>) {
   const baseId = useId()
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -31,23 +43,43 @@ export function Tabs<Value extends string>({ label, tabs, selected, onChange, ch
 
   return (
     <div className={styles.tabs}>
-      <div className={styles.list} role="tablist" aria-label={label} onKeyDown={handleKeyDown}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.value}
-            id={`${baseId}-${tab.value}`}
-            type="button"
-            role="tab"
-            aria-selected={tab.value === selected}
-            aria-controls={`${baseId}-panel`}
-            tabIndex={tab.value === selected ? 0 : -1}
-            onClick={() => onChange(tab.value)}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className={styles.bar}>
+        <div className={styles.list} role="tablist" aria-label={label} onKeyDown={handleKeyDown}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.value}
+              id={`${baseId}-${tab.value}`}
+              type="button"
+              role="tab"
+              aria-selected={tab.value === selected}
+              aria-controls={`${baseId}-panel`}
+              tabIndex={tab.value === selected ? 0 : -1}
+              onClick={() => onChange(tab.value)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-label={toggleLabel}
+          aria-expanded={!isCollapsed}
+          aria-controls={`${baseId}-panel`}
+          onClick={onToggle}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d={isCollapsed ? 'M6 15l6-6l6 6' : 'M6 9l6 6l6-6'} />
+          </svg>
+        </button>
       </div>
-      <div id={`${baseId}-panel`} className={styles.panel} role="tabpanel" aria-labelledby={`${baseId}-${selected}`}>
+      <div
+        id={`${baseId}-panel`}
+        className={styles.panel}
+        data-collapsed={isCollapsed}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-${selected}`}
+      >
         {children}
       </div>
     </div>

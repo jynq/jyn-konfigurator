@@ -131,13 +131,22 @@ function RoomPanel({ wallColor, changeWallColor, hasBelongings, changeBelongings
 export function ShelfForm({ config, changeShelf, ...room }: ShelfPanelProps & RoomPanelProps) {
   const { text } = useTranslation()
   const [section, setSection] = useState<(typeof SECTIONS)[number]>('size')
+  const [isCollapsed, setIsCollapsed] = useState(false)
+
+  const openSection = (value: (typeof SECTIONS)[number]) => {
+    setSection(value)
+    setIsCollapsed(false)
+  }
 
   return (
     <Tabs
       label={text.form.title}
       tabs={SECTIONS.map((value) => ({ value, label: text.form.sections[value] }))}
       selected={section}
-      onChange={setSection}
+      onChange={openSection}
+      isCollapsed={isCollapsed}
+      onToggle={() => setIsCollapsed(!isCollapsed)}
+      toggleLabel={isCollapsed ? text.form.showSettings : text.form.hideSettings}
     >
       {section === 'size' && <SizePanel config={config} changeShelf={changeShelf} />}
       {section === 'material' && <MaterialPanel config={config} changeShelf={changeShelf} />}
