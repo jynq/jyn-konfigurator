@@ -93,7 +93,9 @@ export function createShelfScene(
 
   const scene = new Scene()
   const environmentGenerator = new PMREMGenerator(renderer)
-  const environment = environmentGenerator.fromScene(new RoomEnvironment(), 0.04)
+  const environmentScene = new RoomEnvironment()
+  const environment = environmentGenerator.fromScene(environmentScene, 0.04)
+  environmentScene.dispose()
   scene.environment = environment.texture
 
   const sun = new DirectionalLight()
@@ -299,7 +301,8 @@ export function createShelfScene(
       clientWidth,
       clientHeight,
     )
-    requestDraw()
+    cancelAnimationFrame(frame)
+    draw(performance.now())
   }
 
   const room = createRoom(scene, sun, shadowMapSize, requestReshape)
@@ -341,6 +344,7 @@ export function createShelfScene(
       clearGroup(boards)
       clearGroup(belongings)
       room.destroy()
+      sun.dispose()
       belongingMaterial.dispose()
       for (const { face, edge } of boardMaterials.values())
         for (const material of new Set([face, edge])) {
