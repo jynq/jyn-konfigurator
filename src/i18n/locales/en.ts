@@ -7,6 +7,7 @@ export const en: Messages = {
   },
   header: {
     brand: 'Made-to-measure shelf',
+    author: 'JYN – author’s website',
     language: 'Language',
     switchToLight: 'Switch to light theme',
     switchToDark: 'Switch to dark theme',
@@ -68,7 +69,7 @@ export const en: Messages = {
   },
   room: {
     belongings: 'Things on the shelves',
-    wallColor: 'Wall color',
+    wallColor: 'Wall colour',
     wallColors: {
       petrol: 'Petrol',
       rose: 'Rose',

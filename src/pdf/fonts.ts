@@ -13,15 +13,27 @@ function toBinaryString(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer), (byte) => String.fromCharCode(byte)).join('')
 }
 
-export async function registerFonts(document: jsPDF) {
-  await Promise.all(
-    FONT_FILES.map(async ({ url, fileName, style, weight }) => {
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`Font request failed: ${response.status}`)
-      const buffer = await response.arrayBuffer()
-      document.addFileToVFS(fileName, toBinaryString(buffer))
-      document.addFont(fileName, PDF_FONT, style)
-      window.document.fonts.add(await new FontFace(PDF_FONT, buffer, { weight }).load())
-    }),
-  )
+async function loadFont({ url, fileName, style, weight }: (typeof FONT_FILES)[number]) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Font request failed: ${response.status}`)
+  const buffer = await response.arrayBuffer()
+  document.fonts.add(await new FontFace(PDF_FONT, buffer, { weight }).load())
+  return { fileName, style, content: toBinaryString(buffer) }
+}
+
+let loadedFonts: ReturnType<typeof loadFonts> | null = null
+
+const loadFonts = () => Promise.all(FONT_FILES.map(loadFont))
+
+export async function registerFonts(pdf: jsPDF) {
+  loadedFonts ??= loadFonts()
+  try {
+    for (const { fileName, style, content } of await loadedFonts) {
+      pdf.addFileToVFS(fileName, content)
+      pdf.addFont(fileName, PDF_FONT, style)
+    }
+  } catch (error) {
+    loadedFonts = null
+    throw error
+  }
 }
