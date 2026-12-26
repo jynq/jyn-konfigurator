@@ -34,6 +34,12 @@ describe('normalizeShelf', () => {
     expect(adjustments).toContain('value-out-of-range')
   })
 
+  it('rounds fractions without reporting an adjustment', () => {
+    const { config, adjustments } = normalizeShelf(configWith({ widthCm: 100.4, columns: 1.6, shelves: 3.2 }))
+    expect(config).toMatchObject({ widthCm: 100, columns: 2, shelves: 3 })
+    expect(adjustments).toEqual([])
+  })
+
   it('keeps every size within the span and gap limits', () => {
     const { widthCm, heightCm } = DIMENSION_RANGES
     const violations: string[] = []

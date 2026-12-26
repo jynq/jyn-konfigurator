@@ -3,7 +3,7 @@ import type { ChangeShelf } from '../hooks/useShelf.ts'
 import { useFormat } from '../i18n/useFormat.ts'
 import { APPEARANCE } from '../shelf/appearance.ts'
 import { DIMENSION_RANGES, type ShelfConfig } from '../shelf/config.ts'
-import { buildParts, type Part } from '../shelf/parts.ts'
+import { buildCompartments, buildParts, type Part } from '../shelf/parts.ts'
 import { useShelfDescription } from '../hooks/useShelfDescription.ts'
 import { ResizeHandle } from './ResizeHandle.tsx'
 import styles from './ShelfDrawing.module.scss'
@@ -121,7 +121,7 @@ export function ShelfDrawing({
   const floor = CANVAS_HEIGHT - MARGIN
   const top = floor - viewHeight
   const horizontalDimension = view === 'front' ? 'widthCm' : 'depthCm'
-  const firstColumn = parts.find(({ id }) => id === 'shelf-1-1')
+  const [firstColumn] = buildCompartments(config)
 
   const description = useShelfDescription(config, view)
 
@@ -226,7 +226,7 @@ export function ShelfDrawing({
         at={left - DIMENSION_GAP}
         label={formatCentimeters(shelfHeight)}
       />
-      {view === 'front' && config.columns > 1 && firstColumn && (
+      {view === 'front' && config.columns > 1 && (
         <HorizontalDimension
           colors={colors}
           from={left + firstColumn.x * scale}

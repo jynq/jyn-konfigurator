@@ -12,6 +12,13 @@ it.each(LANGUAGES)('renders the $label version', ({ code, label }) => {
   expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
 })
 
+it.each(LANGUAGES)('links the logo to the author in $label', ({ code }) => {
+  render(<App language={code} />)
+  const logo = screen.getByRole('link', { name: messages[code].header.author })
+  expect(logo).toHaveTextContent('<JYN/>')
+  expect(logo).toHaveAttribute('href', 'https://jyn.com.pl/')
+})
+
 it('overrides the system theme and returns to it', async () => {
   const user = userEvent.setup()
   render(<App language="en" />)
