@@ -3,6 +3,8 @@ import { useTranslation } from '../i18n/context.ts'
 import { LANGUAGES, languageHref } from '../i18n/index.ts'
 import styles from './Header.module.scss'
 
+const AUTHOR_URL = 'https://jyn.com.pl/'
+
 export function Header({ search }: { search: string }) {
   const { language, text } = useTranslation()
   const { colorScheme, toggleColorScheme } = useColorScheme()
@@ -10,7 +12,12 @@ export function Header({ search }: { search: string }) {
 
   return (
     <header className={styles.header}>
-      <span className={styles.brand}>{text.header.brand}</span>
+      <div className={styles.identity}>
+        <a className={styles.logo} href={AUTHOR_URL} aria-label={text.header.author} title={text.header.author}>
+          <span>{'<'}</span>JYN<span>{'/>'}</span>
+        </a>
+        <span className={styles.brand}>{text.header.brand}</span>
+      </div>
       <div className={styles.tools}>
         <nav aria-label={text.header.language}>
           {LANGUAGES.map(({ code, label }) => (

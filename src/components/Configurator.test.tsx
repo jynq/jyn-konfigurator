@@ -112,6 +112,14 @@ describe('Configurator', () => {
     expect(boardsOf('shelf')).toHaveLength(2)
   })
 
+  it('labels the column width on a shelf without boards inside', () => {
+    window.history.replaceState(null, '', '/?w=100&c=2&s=0')
+    render(<App language="en" />)
+    openView('front')
+    expect(boardsOf('shelf')).toHaveLength(0)
+    expect(screen.getByText('47.3 cm')).toBeInTheDocument()
+  })
+
   it('leaves a clean address until something changes, then saves the shelf in it', async () => {
     render(<App language="en" />)
     expect(window.location.search).toBe('')

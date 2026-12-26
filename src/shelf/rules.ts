@@ -13,7 +13,7 @@ export type Adjustment =
 
 export type NormalizedShelf = { config: ShelfConfig; adjustments: Adjustment[] }
 
-const clamp = (value: number, { min, max }: Range) => Math.min(max, Math.max(min, Math.round(value)))
+const clamp = (value: number, { min, max }: Range) => Math.min(max, Math.max(min, value))
 
 export function columnRange({ widthCm, thicknessMm }: Pick<ShelfConfig, 'widthCm' | 'thicknessMm'>): Range {
   const usableWidth = widthCm * 10 - thicknessMm
@@ -33,7 +33,19 @@ export function shelfRange({ heightCm, thicknessMm }: Pick<ShelfConfig, 'heightC
 
 export const needsWallMount = ({ heightCm }: Pick<ShelfConfig, 'heightCm'>) => heightCm > WALL_MOUNT_HEIGHT_CM
 
-export function normalizeShelf(requested: ShelfConfig): NormalizedShelf {
+function roundSizes(config: ShelfConfig): ShelfConfig {
+  return {
+    ...config,
+    widthCm: Math.round(config.widthCm),
+    heightCm: Math.round(config.heightCm),
+    depthCm: Math.round(config.depthCm),
+    columns: Math.round(config.columns),
+    shelves: Math.round(config.shelves),
+  }
+}
+
+export function normalizeShelf(config: ShelfConfig): NormalizedShelf {
+  const requested = roundSizes(config)
   const widthCm = clamp(requested.widthCm, DIMENSION_RANGES.widthCm)
   const heightCm = clamp(requested.heightCm, DIMENSION_RANGES.heightCm)
   const depthCm = clamp(requested.depthCm, DIMENSION_RANGES.depthCm)
