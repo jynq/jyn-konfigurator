@@ -38,12 +38,12 @@ npm run build
 
 ## Structure
 
-| Path | Contents |
-| --- | --- |
-| `src/shelf` | Rules, parts list, pricing and link, no React (rates in `priceList.ts`) |
-| `src/scene` | 3D shelf and room (three.js) |
-| `src/components` | Form, drawings and price |
-| `src/pdf` | PDF export |
-| `src/i18n` | Polish and English texts |
+| Path             | Contents                                                                |
+| ---------------- | ----------------------------------------------------------------------- |
+| `src/shelf`      | Rules, parts list, pricing and link, no React (rates in `priceList.ts`) |
+| `src/scene`      | 3D shelf and room (three.js)                                            |
+| `src/components` | Form, drawings and price                                                |
+| `src/pdf`        | PDF export                                                              |
+| `src/i18n`       | Polish and English texts                                                |
 
 Every merge to `main` is tested and published to GitHub Pages.

@@ -38,12 +38,12 @@ npm run build
 
 ## Struktura
 
-| Ścieżka | Zawartość |
-| --- | --- |
-| `src/shelf` | Reguły, lista części, cennik i link, bez Reacta (stawki w `priceList.ts`) |
-| `src/scene` | Półka i pokój 3D (three.js) |
-| `src/components` | Formularz, rysunki i cena |
-| `src/pdf` | Eksport PDF |
-| `src/i18n` | Teksty po polsku i angielsku |
+| Ścieżka          | Zawartość                                                                 |
+| ---------------- | ------------------------------------------------------------------------- |
+| `src/shelf`      | Reguły, lista części, cennik i link, bez Reacta (stawki w `priceList.ts`) |
+| `src/scene`      | Półka i pokój 3D (three.js)                                               |
+| `src/components` | Formularz, rysunki i cena                                                 |
+| `src/pdf`        | Eksport PDF                                                               |
+| `src/i18n`       | Teksty po polsku i angielsku                                              |
 
 Każdy merge do `main` jest testowany i publikowany na GitHub Pages.
