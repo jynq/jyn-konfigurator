@@ -19,7 +19,7 @@ Ceny i nośności są przykładowe; to nie oferta ani obliczenia konstrukcyjne.
 
 ## Instalacja
 
-Wymaga Node.js 22.12 or newer.
+Wymaga Node.js 22.12 lub nowszego.
 
 ```bash
 git clone https://github.com/jynq/jyn-konfigurator.git

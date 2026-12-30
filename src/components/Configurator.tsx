@@ -1,3 +1,4 @@
+import { version } from '../../package.json'
 import {
   lazy,
   Suspense,
@@ -20,6 +21,8 @@ import { ShelfDrawing, type DrawingColors, type DrawingView } from './ShelfDrawi
 import type { ShelfModelProps } from './ShelfModel.tsx'
 import { ShelfForm } from './ShelfForm.tsx'
 import styles from './Configurator.module.scss'
+
+const YEAR = new Date().getFullYear()
 
 type View = 'model' | DrawingView
 
@@ -113,6 +116,9 @@ export function Configurator({ config, adjustments, wallColor, search, changeShe
           changeBelongings={setHasBelongings}
         />
         <PriceSummary config={config} search={search} />
+        <p className={styles.rights}>
+          © {YEAR} Łukasz Filip Jyn. {text.header.rights} v{version}
+        </p>
       </div>
     </main>
   )
