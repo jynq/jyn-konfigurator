@@ -32,7 +32,12 @@ export function Header({ search }: { search: string }) {
             </a>
           ))}
         </nav>
-        <button type="button" onClick={toggleColorScheme} aria-label={themeLabel} title={themeLabel}>
+        <button
+          type="button"
+          onClick={(event) => toggleColorScheme(event.currentTarget)}
+          aria-label={themeLabel}
+          title={themeLabel}
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             {colorScheme === 'dark' ? (
               <>

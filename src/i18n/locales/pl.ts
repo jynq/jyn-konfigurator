@@ -6,6 +6,7 @@ export const pl = {
   header: {
     brand: 'Regał na wymiar',
     author: 'JYN – strona autora',
+    rights: 'Wszelkie prawa zastrzeżone.',
     language: 'Język',
     switchToLight: 'Włącz jasny motyw',
     switchToDark: 'Włącz ciemny motyw',

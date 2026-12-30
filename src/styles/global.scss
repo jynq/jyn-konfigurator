@@ -52,3 +52,9 @@ input {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

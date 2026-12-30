@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { revealTheme } from './revealTheme.ts'
 
 export type ColorScheme = 'light' | 'dark'
 
@@ -47,14 +48,12 @@ function subscribe(listener: () => void) {
   }
 }
 
-function toggleColorScheme() {
+function toggleColorScheme(origin: Element) {
   const target: ColorScheme = currentScheme() === 'dark' ? 'light' : 'dark'
-  const override = target === systemScheme() ? null : target
   try {
-    if (override) localStorage.setItem(STORAGE_KEY, override)
-    else localStorage.removeItem(STORAGE_KEY)
+    localStorage.setItem(STORAGE_KEY, target)
   } catch {}
-  applyOverride(override)
+  revealTheme(origin, () => applyOverride(target))
 }
 
 export function useColorScheme() {

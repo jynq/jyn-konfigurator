@@ -8,6 +8,7 @@ export const en: Messages = {
   header: {
     brand: 'Made-to-measure shelf',
     author: 'JYN – author’s website',
+    rights: 'All rights reserved.',
     language: 'Language',
     switchToLight: 'Switch to light theme',
     switchToDark: 'Switch to dark theme',

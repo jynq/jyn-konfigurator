@@ -19,7 +19,7 @@ it.each(LANGUAGES)('links the logo to the author in $label', ({ code }) => {
   expect(logo).toHaveAttribute('href', 'https://jyn.com.pl/')
 })
 
-it('overrides the system theme and returns to it', async () => {
+it('remembers the chosen theme even when it matches the system', async () => {
   const user = userEvent.setup()
   render(<App language="en" />)
 
@@ -28,6 +28,6 @@ it('overrides the system theme and returns to it', async () => {
   expect(localStorage.getItem('color-scheme')).toBe('dark')
 
   await user.click(screen.getByRole('button', { name: messages.en.header.switchToLight }))
-  expect(schemeContent()).toBe('light dark')
-  expect(localStorage.getItem('color-scheme')).toBeNull()
+  expect(schemeContent()).toBe('light')
+  expect(localStorage.getItem('color-scheme')).toBe('light')
 })
