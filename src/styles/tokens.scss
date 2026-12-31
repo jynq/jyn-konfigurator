@@ -1,5 +1,5 @@
 @mixin light {
-  color-scheme: light;
+  color-scheme: only light;
 
   --color-background: #f4ecdf;
   --color-surface: #fffaf2;
@@ -15,7 +15,7 @@
 }
 
 @mixin dark {
-  color-scheme: dark;
+  color-scheme: only dark;
 
   --color-background: #17141f;
   --color-surface: #211d2b;
